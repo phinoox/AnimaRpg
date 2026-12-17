@@ -1,0 +1,39 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="AnimaRpg.Editor.Controls.NewProjectDialog"
+        Title="New Project"
+        Width="500"
+        Height="280"
+        WindowStartupLocation="CenterOwner"
+        CanResize="False">
+
+    <Panel>
+        <Border Background="#2D2D30" />
+
+        <Grid Margin="20" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+            <!-- Header -->
+            <TextBlock Grid.Row="0" Text="Create New Project" FontSize="20" FontWeight="Bold" Foreground="White" Margin="0,0,0,20" />
+
+            <!-- Project Name -->
+            <StackPanel Grid.Row="1" Spacing="8" Margin="0,0,0,16">
+                <TextBlock Text="Project Name" Foreground="#CCCCCC" FontSize="12" />
+                <TextBox x:Name="ProjectNameTextBox" PlaceholderText="My Awesome Game" />
+            </StackPanel>
+
+            <!-- Project Location -->
+            <StackPanel Grid.Row="2" Spacing="8" Margin="0,0,0,16">
+                <TextBlock Text="Location" Foreground="#CCCCCC" FontSize="12" />
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Browse..." Margin="8,0,0,0" Click="OnBrowseLocationClick" />
+                    <TextBox x:Name="ProjectLocationTextBox" PlaceholderText="/home/user/projects" />
+                </DockPanel>
+            </StackPanel>
+
+            <!-- Buttons -->
+            <StackPanel Grid.Row="4" Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right" Margin="0,16,0,0">
+                <Button Content="Cancel" Click="OnCancelClick" Padding="20,8" />
+                <Button Content="Create" Click="OnCreateClick" Padding="20,8" />
+            </StackPanel>
+        </Grid>
+    </Panel>
+</Window>

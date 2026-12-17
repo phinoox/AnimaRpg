@@ -9,28 +9,68 @@
         Height="800">
 
     <DockPanel>
-        <!-- Toolbar with Workspace Switcher -->
-        <Border DockPanel.Dock="Top" Background="#2D2D30" Padding="8">
-            <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button Content="New" Click="OnToolbarNewClick" />
-                <Button Content="Open" Click="OnToolbarOpenClick" />
-                <Button Content="Save" Click="OnToolbarSaveClick" />
+        <!-- Menu Bar -->
+        <Menu DockPanel.Dock="Top">
+            <MenuItem Header="_File">
+                <MenuItem Header="_New Project" Click="OnMenuNewProject" InputGesture="Ctrl+N" />
+                <MenuItem Header="_Open Project" Click="OnMenuOpenProject" InputGesture="Ctrl+O" />
                 <Separator />
-                <Button Content="Export" />
-                <Button x:Name="SettingsButton" Content="Settings" Click="OnToolbarSettingsClick" />
+                <MenuItem Header="Recent Projects" x:Name="RecentProjectsMenuItem">
+                    <!-- Recent projects will be added dynamically -->
+                </MenuItem>
+                <MenuItem Header="Clear Recent" Click="OnMenuClearRecent" />
                 <Separator />
-                <controls:WorkspaceSwitcher x:Name="WorkspaceSwitcher" />
-            </StackPanel>
-        </Border>
-         <Border DockPanel.Dock="Bottom" Background="#007ACC" Padding="8,4">
+                <MenuItem Header="_Save Project" Click="OnMenuSaveProject" InputGesture="Ctrl+S" />
+                <Separator />
+                <MenuItem Header="_Export Game" Click="OnMenuExportGame" />
+                <MenuItem Header="Project _Settings" Click="OnMenuProjectSettings" />
+                <Separator />
+                <MenuItem Header="E_xit" Click="OnMenuExit" InputGesture="Alt+F4" />
+            </MenuItem>
+            <MenuItem Header="_Edit">
+                <MenuItem Header="_Undo" InputGesture="Ctrl+Z" />
+                <MenuItem Header="_Redo" InputGesture="Ctrl+Y" />
+                <Separator />
+                <MenuItem Header="Cu_t" InputGesture="Ctrl+X" />
+                <MenuItem Header="_Copy" InputGesture="Ctrl+C" />
+                <MenuItem Header="_Paste" InputGesture="Ctrl+V" />
+            </MenuItem>
+            <MenuItem Header="_View">
+                <MenuItem Header="_Map Workspace" Click="OnMenuViewMap" />
+                <MenuItem Header="_Story Workspace" Click="OnMenuViewStory" />
+                <MenuItem Header="_Data Workspace" Click="OnMenuViewData" />
+                <MenuItem Header="_Script Workspace" Click="OnMenuViewScript" />
+            </MenuItem>
+            <MenuItem Header="_Help">
+                <MenuItem Header="_Documentation" Click="OnMenuDocumentation" />
+                <MenuItem Header="_About" Click="OnMenuAbout" />
+            </MenuItem>
+        </Menu>
+
+        <!-- Workspace Tabs -->
+        <TabControl DockPanel.Dock="Top" x:Name="WorkspaceTabs" Background="#2D2D30">
+            <TabItem Header="Map">
+                <ContentControl x:Name="MapWorkspaceContent" />
+            </TabItem>
+            <TabItem Header="Story">
+                <ContentControl x:Name="StoryWorkspaceContent" />
+            </TabItem>
+            <TabItem Header="Data">
+                <ContentControl x:Name="DataWorkspaceContent" />
+            </TabItem>
+            <TabItem Header="Script">
+                <ContentControl x:Name="ScriptWorkspaceContent" />
+            </TabItem>
+        </TabControl>
+
+        <!-- Status Bar -->
+        <Border DockPanel.Dock="Bottom" Background="#007ACC" Padding="8,4">
             <TextBlock Text="{Binding StatusMessage}" Foreground="White" FontSize="12" />
         </Border>
-        <!-- Main Content Area -->
-        <Border Background="#1E1E1E">
-            <ContentControl x:Name="WorkspaceContent" />
-        </Border>
 
-        <!-- Status Bar (bottom) -->
-       
+        <!-- Main Content Area (not used with tabs) -->
+        <Border Background="#1E1E1E">
+            <TextBlock Text="Workspace content" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="Gray" />
+        </Border>
     </DockPanel>
 </Window>

@@ -18,6 +18,10 @@ public class EditorViewModel : INotifyPropertyChanged
     private bool _isProjectOpen;
     private string _statusMessage = "Ready";
 
+    // Events
+    public event EventHandler? ProjectOpened;
+    public event EventHandler? ProjectClosed;
+
     // Collections for data binding
     public ObservableCollection<CharacterEntry> Characters { get; } = new();
     public ObservableCollection<ItemEntry> Items { get; } = new();
@@ -87,6 +91,9 @@ public class EditorViewModel : INotifyPropertyChanged
             IsProjectOpen = true;
             LoadProjectData();
             StatusMessage = $"New project '{name}' created";
+            
+            // Notify listeners
+            ProjectOpened?.Invoke(this, EventArgs.Empty);
         }
         catch (Exception ex)
         {
@@ -101,12 +108,15 @@ public class EditorViewModel : INotifyPropertyChanged
             ProjectPath = path;
             _database = new ProjectDatabase(path);
             IsProjectOpen = true;
-            
+
             // Load project name from settings
             ProjectName = _database.Settings.Name;
-            
+
             LoadProjectData();
             StatusMessage = $"Project '{ProjectName}' opened";
+            
+            // Notify listeners
+            ProjectOpened?.Invoke(this, EventArgs.Empty);
         }
         catch (Exception ex)
         {
@@ -221,6 +231,9 @@ public class EditorViewModel : INotifyPropertyChanged
         ProjectPath = string.Empty;
         IsProjectOpen = false;
         StatusMessage = "Project closed";
+        
+        // Notify listeners
+        ProjectClosed?.Invoke(this, EventArgs.Empty);
     }
 
     // Add new entries

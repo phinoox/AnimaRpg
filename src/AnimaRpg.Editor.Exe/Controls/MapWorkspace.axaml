@@ -1,11 +1,115 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:AnimaRpg.Editor.Controls"
+             xmlns:editor="using:AnimaRpg.Editor"
+             xmlns:converters="using:AnimaRpg.Editor.Converters"
              x:Class="AnimaRpg.Editor.Controls.MapWorkspace">
-    
-    <Grid RowDefinitions="Auto,*">
-        <TextBlock Grid.Row="0" Text="Map Workspace" FontWeight="Bold" FontSize="18" Margin="10" Foreground="White" />
-        <Border Grid.Row="1" Background="#1E1E1E" Margin="10">
-            <TextBlock Text="Map Editor - Coming Soon" Foreground="Gray" HorizontalAlignment="Center" VerticalAlignment="Center" />
+
+    <UserControl.Resources>
+        <converters:TileColorToColorConverter x:Key="TileColorToColorConverter" />
+        <converters:PathToImageConverter x:Key="PathToImageConverter" />
+    </UserControl.Resources>
+
+    <Grid ColumnDefinitions="200,*,250">
+        <!-- Left Panel: Map List -->
+        <Border Grid.Column="0" Background="#2D2D30" Padding="10">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="Maps" FontWeight="Bold" Foreground="White" Margin="0,0,0,10" />
+                <ListBox x:Name="MapListBox" Background="#1E1E1E" Foreground="White" SelectionChanged="OnMapSelectionChanged">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate DataType="editor:MapInfo">
+                            <TextBlock Text="{Binding Name}" />
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Border>
+
+        <!-- Center: Map Canvas -->
+        <Border Grid.Column="1" Background="#1E1E1E" Padding="10">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="0,0,0,10">
+                    <TextBlock x:Name="MapInfoText" Text="No map loaded" Foreground="White" VerticalAlignment="Center" />
+                    <Button Content="New Map" Click="OnNewMapClick" />
+                    <Button Content="Save Map" Click="OnSaveMapClick" />
+                    <Button Content="Delete Map" Click="OnDeleteMapClick" />
+                </StackPanel>
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                    <Canvas x:Name="MapCanvas" Background="#3E3E42" Width="640" Height="640" />
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+
+        <!-- Right Panel: Tabbed (Tiles | Properties) -->
+        <Border Grid.Column="2" Background="#2D2D30" Padding="10">
+            <TabControl Background="Transparent" BorderThickness="0">
+                <!-- Tiles Tab -->
+                <TabItem Header="Tiles">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="Tile Palette" FontWeight="Bold" Foreground="White" Margin="0,0,0,10" />
+                        <ListBox x:Name="TilePaletteList" Background="#1E1E1E" Foreground="White">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate DataType="local:TilePaletteItem">
+                                    <StackPanel Orientation="Horizontal" Spacing="10">
+                                        <!-- Color swatch or image preview -->
+                                        <Border Width="32" Height="32" BorderBrush="#555555" BorderThickness="1">
+                                            <Panel>
+                                                <!-- Show color if available -->
+                                                <Rectangle Fill="{Binding Color, Converter={StaticResource TileColorToColorConverter}}" />
+                                                <!-- Show image if available -->
+                                                <Image Source="{Binding PreviewPath, Converter={StaticResource PathToImageConverter}}" />
+                                            </Panel>
+                                        </Border>
+                                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
+                </TabItem>
+
+                <!-- Properties Tab -->
+                <TabItem Header="Properties">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="Map Properties" FontWeight="Bold" Foreground="White" Margin="0,0,0,10" />
+                        
+                        <TextBlock Text="Map Name" Foreground="#CCCCCC" FontSize="12" />
+                        <TextBox x:Name="MapNameTextBox" />
+                        
+                        <TextBlock Text="Width (tiles)" Foreground="#CCCCCC" FontSize="12" Margin="0,10,0,0" />
+                        <ComboBox x:Name="MapWidthComboBox" SelectedIndex="2">
+                            <ComboBoxItem Content="16" />
+                            <ComboBoxItem Content="24" />
+                            <ComboBoxItem Content="32" Tag="32" />
+                            <ComboBoxItem Content="48" />
+                            <ComboBoxItem Content="64" />
+                        </ComboBox>
+                        
+                        <TextBlock Text="Height (tiles)" Foreground="#CCCCCC" FontSize="12" Margin="0,10,0,0" />
+                        <ComboBox x:Name="MapHeightComboBox" SelectedIndex="2">
+                            <ComboBoxItem Content="16" />
+                            <ComboBoxItem Content="24" />
+                            <ComboBoxItem Content="32" Tag="32" />
+                            <ComboBoxItem Content="48" />
+                            <ComboBoxItem Content="64" />
+                        </ComboBox>
+                        
+                        <TextBlock Text="Tile Size" Foreground="#CCCCCC" FontSize="12" Margin="0,10,0,0" />
+                        <ComboBox x:Name="MapTileSizeComboBox" SelectedIndex="1">
+                            <ComboBoxItem Content="16px" />
+                            <ComboBoxItem Content="32px" Tag="32" />
+                            <ComboBoxItem Content="64px" />
+                        </ComboBox>
+                        
+                        <Separator Margin="0,10" />
+                        
+                        <TextBlock Text="Selected Tool" FontWeight="Bold" Foreground="White" Margin="0,10,0,0" />
+                        <TextBlock x:Name="SelectedToolText" Text="None" Foreground="#CCCCCC" />
+                        
+                        <Button Content="Update Map Properties" Click="OnUpdatePropertiesClick" Margin="0,20,0,0" />
+                    </StackPanel>
+                </TabItem>
+            </TabControl>
         </Border>
     </Grid>
 </UserControl>

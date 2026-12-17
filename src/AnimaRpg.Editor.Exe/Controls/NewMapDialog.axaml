@@ -1,0 +1,54 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="AnimaRpg.Editor.Controls.NewMapDialog"
+        Title="New Map"
+        Width="400"
+        Height="360"
+        WindowStartupLocation="CenterOwner"
+        CanResize="False">
+
+    <Panel>
+        <Border Background="#2D2D30" />
+
+        <Grid Margin="20" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
+            <!-- Header -->
+            <TextBlock Grid.Row="0" Text="Create New Map" FontSize="20" FontWeight="Bold" Foreground="White" Margin="0,0,0,20" />
+
+            <!-- Map Name -->
+            <StackPanel Grid.Row="1" Spacing="8" Margin="0,0,0,16">
+                <TextBlock Text="Map Name" Foreground="#CCCCCC" FontSize="12" />
+                <TextBox x:Name="MapNameTextBox" PlaceholderText="My Map" />
+            </StackPanel>
+
+            <!-- Width -->
+            <StackPanel Grid.Row="2" Spacing="8" Margin="0,0,0,16">
+                <TextBlock Text="Width (tiles)" Foreground="#CCCCCC" FontSize="12" />
+                <ComboBox x:Name="WidthComboBox" SelectedIndex="2">
+                    <ComboBoxItem Content="16" />
+                    <ComboBoxItem Content="24" />
+                    <ComboBoxItem Content="32" />
+                    <ComboBoxItem Content="48" />
+                    <ComboBoxItem Content="64" />
+                </ComboBox>
+            </StackPanel>
+
+            <!-- Height -->
+            <StackPanel Grid.Row="3" Spacing="8" Margin="0,0,0,16">
+                <TextBlock Text="Height (tiles)" Foreground="#CCCCCC" FontSize="12" />
+                <ComboBox x:Name="HeightComboBox" SelectedIndex="2">
+                    <ComboBoxItem Content="16" />
+                    <ComboBoxItem Content="24" />
+                    <ComboBoxItem Content="32" />
+                    <ComboBoxItem Content="48" />
+                    <ComboBoxItem Content="64" />
+                </ComboBox>
+            </StackPanel>
+
+            <!-- Buttons -->
+            <StackPanel Grid.Row="5" Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right" Margin="0,16,0,0">
+                <Button Content="Cancel" Click="OnCancelClick" Padding="20,8" />
+                <Button Content="Create" Click="OnCreateClick" Padding="20,8" />
+            </StackPanel>
+        </Grid>
+    </Panel>
+</Window>
