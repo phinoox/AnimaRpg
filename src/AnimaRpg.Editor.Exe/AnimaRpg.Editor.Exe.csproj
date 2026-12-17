@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>AnimaRpg.Editor</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.1.0" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.1.0" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.1.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AnimaRpg.BaseSystems\AnimaRpg.BaseSystems.csproj" />
+    <ProjectReference Include="..\AnimaRpg.GameEngine\AnimaRpg.GameEngine.csproj" />
+    <ProjectReference Include="..\AnimaRpg.UserScripts\AnimaRpg.UserScripts.csproj" />
+    <ProjectReference Include="..\AnimaRpg.Editor\AnimaRpg.Editor.csproj" />
+  </ItemGroup>
+
+</Project>

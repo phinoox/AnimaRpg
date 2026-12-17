@@ -1,0 +1,41 @@
+## .NET
+bin/
+obj/
+*.user
+*.suo
+*.userprefs
+
+## Visual Studio
+.vs/
+*.csproj.user
+
+## Rider
+.idea/
+*.sln.DotSettings.user
+
+## VS Code
+.vscode/
+
+## Build results
+[Dd]ebug/
+[Rr]elease/
+[Bb]in/
+[Oo]bj/
+[Oo]ut/
+
+## NuGet
+*.nupkg
+packages/
+!</.nuget/NuGet.exe
+
+## Mono
+*.pidb
+*.userprefs
+
+## MonoGame
+*.mbx
+*.mgcb
+
+## OS
+.DS_Store
+Thumbs.db

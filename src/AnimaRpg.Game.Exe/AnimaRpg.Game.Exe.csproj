@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>AnimaRpg.Game</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AnimaRpg.BaseSystems\AnimaRpg.BaseSystems.csproj" />
+    <ProjectReference Include="..\AnimaRpg.GameEngine\AnimaRpg.GameEngine.csproj" />
+    <ProjectReference Include="..\AnimaRpg.UserScripts\AnimaRpg.UserScripts.csproj" />
+  </ItemGroup>
+
+</Project>

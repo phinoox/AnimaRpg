@@ -1,0 +1,111 @@
+{
+  "name": "Sample RPG Adventure",
+  "version": "1.0.0",
+  "description": "A short demo adventure showcasing AnimaRpg features",
+  "characters": [
+    {
+      "id": "hero",
+      "name": "Hero",
+      "type": "HeroCharacter",
+      "stats": {
+        "maxHealth": 150,
+        "attack": 15,
+        "defense": 8,
+        "speed": 12
+      }
+    },
+    {
+      "id": "village_elder",
+      "name": "Village Elder",
+      "type": "NPC",
+      "stats": {
+        "maxHealth": 50,
+        "attack": 5,
+        "defense": 3
+      }
+    },
+    {
+      "id": "forest_wolf",
+      "name": "Forest Wolf",
+      "type": "Enemy",
+      "stats": {
+        "maxHealth": 80,
+        "attack": 12,
+        "defense": 5,
+        "speed": 10
+      }
+    }
+  ],
+  "items": [
+    {
+      "id": "health_potion",
+      "name": "Health Potion",
+      "type": "HealthPotion",
+      "value": 25,
+      "stackable": true
+    },
+    {
+      "id": "iron_sword",
+      "name": "Iron Sword",
+      "type": "IronSword",
+      "value": 100,
+      "equipSlot": "Weapon"
+    },
+    {
+      "id": "leather_armor",
+      "name": "Leather Armor",
+      "type": "LeatherArmor",
+      "value": 75,
+      "equipSlot": "Armor"
+    }
+  ],
+  "quests": [
+    {
+      "id": "defeat_wolves",
+      "name": "Defeat the Forest Wolves",
+      "description": "The village is under attack from wolves. Defeat 5 of them.",
+      "objectives": [
+        {
+          "id": "kill_wolves",
+          "description": "Defeat forest wolves",
+          "targetProgress": 5
+        }
+      ]
+    },
+    {
+      "id": "collect_herbs",
+      "name": "Gather Healing Herbs",
+      "description": "The healer needs 10 healing herbs from the forest.",
+      "objectives": [
+        {
+          "id": "collect_herbs",
+          "description": "Gather healing herbs",
+          "targetProgress": 10
+        }
+      ]
+    }
+  ],
+  "maps": [
+    {
+      "id": "village",
+      "name": "Starting Village",
+      "width": 20,
+      "height": 15,
+      "tileSize": 32
+    },
+    {
+      "id": "forest",
+      "name": "Dangerous Forest",
+      "width": 30,
+      "height": 25,
+      "tileSize": 32
+    }
+  ],
+  "dialogues": [
+    {
+      "id": "elder_dialogue",
+      "name": "Elder's Quest",
+      "startNode": "start"
+    }
+  ]
+}

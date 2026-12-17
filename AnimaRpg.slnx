@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AnimaRpg.BaseSystems/AnimaRpg.BaseSystems.csproj" />
+    <Project Path="src/AnimaRpg.Editor.Exe/AnimaRpg.Editor.Exe.csproj" />
+    <Project Path="src/AnimaRpg.Editor/AnimaRpg.Editor.csproj" />
+    <Project Path="src/AnimaRpg.Game.Exe/AnimaRpg.Game.Exe.csproj" />
+    <Project Path="src/AnimaRpg.GameEngine/AnimaRpg.GameEngine.csproj" />
+    <Project Path="src/AnimaRpg.UserScripts/AnimaRpg.UserScripts.csproj" />
+  </Folder>
+</Solution>
