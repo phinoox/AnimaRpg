@@ -1,0 +1,11 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="AnimaRpg.Editor.Controls.WorkspaceSwitcher">
+    
+    <StackPanel Orientation="Horizontal" Spacing="5" Margin="5">
+        <Button x:Name="MapButton" Content="🗺️ Map" Click="OnMapClick" />
+        <Button x:Name="StoryButton" Content="📖 Story" Click="OnStoryClick" />
+        <Button x:Name="DataButton" Content="📊 Data" Click="OnDataClick" />
+        <Button x:Name="ScriptButton" Content="💻 Script" Click="OnScriptClick" />
+    </StackPanel>
+</UserControl>

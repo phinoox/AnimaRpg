@@ -1,210 +1,36 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:AnimaRpg.Editor"
+        xmlns:controls="using:AnimaRpg.Editor.Controls"
         x:Class="AnimaRpg.Editor.MainWindow"
+        x:DataType="local:EditorViewModel"
         Title="AnimaRpg Editor"
-        Width="1280"
-        Height="720">
-    
-    <DockPanel>
-        <!-- Menu Bar -->
-        <Menu DockPanel.Dock="Top">
-            <MenuItem Header="_File">
-                <MenuItem Header="_New Project" />
-                <MenuItem Header="_Open Project..." />
-                <Separator />
-                <MenuItem Header="_Save" />
-                <MenuItem Header="Save _As..." />
-                <Separator />
-                <MenuItem Header="_Exit" />
-            </MenuItem>
-            <MenuItem Header="_Edit">
-                <MenuItem Header="_Undo" />
-                <MenuItem Header="_Redo" />
-                <Separator />
-                <MenuItem Header="Cu_t" />
-                <MenuItem Header="_Copy" />
-                <MenuItem Header="_Paste" />
-            </MenuItem>
-            <MenuItem Header="_View">
-                <MenuItem Header="_Map Editor" />
-                <MenuItem Header="_Character Editor" />
-                <MenuItem Header="_Item Editor" />
-                <MenuItem Header="_Dialogue Editor" />
-                <MenuItem Header="_Quest Editor" />
-            </MenuItem>
-            <MenuItem Header="_Help">
-                <MenuItem Header="_About" />
-            </MenuItem>
-        </Menu>
+        Width="1400"
+        Height="800">
 
-        <!-- Toolbar -->
+    <DockPanel>
+        <!-- Toolbar with Workspace Switcher -->
         <Border DockPanel.Dock="Top" Background="#2D2D30" Padding="8">
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button Content="New" Classes="accent" />
-                <Button Content="Open" />
-                <Button Content="Save" />
+                <Button Content="New" Click="OnToolbarNewClick" />
+                <Button Content="Open" Click="OnToolbarOpenClick" />
+                <Button Content="Save" Click="OnToolbarSaveClick" />
                 <Separator />
-                <Button Content="Maps" />
-                <Button Content="Characters" />
-                <Button Content="Items" />
-                <Button Content="Dialogues" />
-                <Button Content="Quests" />
+                <Button Content="Export" />
+                <Button Content="Settings" />
+                <Separator />
+                <controls:WorkspaceSwitcher x:Name="WorkspaceSwitcher" />
             </StackPanel>
         </Border>
-
-        <!-- Main Content Area -->
-        <Grid ColumnDefinitions="250,*">
-            <!-- Left Panel - Project Browser -->
-            <Border Grid.Column="0" Background="#252526" BorderBrush="#3E3E42" BorderThickness="0,0,1,0">
-                <TreeView>
-                    <TreeViewItem Header="Project">
-                        <TreeViewItem Header="Maps" />
-                        <TreeViewItem Header="Characters" />
-                        <TreeViewItem Header="Items" />
-                        <TreeViewItem Header="Dialogues" />
-                        <TreeViewItem Header="Quests" />
-                        <TreeViewItem Header="Assets" />
-                    </TreeViewItem>
-                </TreeView>
-            </Border>
-
-            <!-- Right Panel - Editor Area -->
-            <Border Grid.Column="1" Background="White">
-                <TabControl>
-                    <TabItem Header="Welcome">
-                        <TextBlock Margin="20" Text="Welcome to AnimaRpg Editor&#x0a;&#x0a;Create a new project or open an existing one to begin." />
-                    </TabItem>
-                    <TabItem Header="Inventory">
-                        <Grid ColumnDefinitions="*,200" Margin="10">
-                            <!-- Item List -->
-                            <ListBox Grid.Column="0" Margin="0,0,10,0">
-                                <ListBoxItem>Health Potion x5</ListBoxItem>
-                                <ListBoxItem>Iron Sword</ListBoxItem>
-                                <ListBoxItem>Leather Armor</ListBoxItem>
-                            </ListBox>
-                            
-                            <!-- Item Details -->
-                            <StackPanel Grid.Column="1" Spacing="10">
-                                <TextBlock Text="Item Details" FontWeight="Bold" />
-                                <Border Background="#F5F5F5" Padding="10">
-                                    <StackPanel Spacing="5">
-                                        <TextBlock Text="Health Potion" FontWeight="SemiBold" />
-                                        <TextBlock Text="Restores 50 HP" TextWrapping="Wrap" />
-                                        <TextBlock Text="Value: 25 gold" />
-                                        <StackPanel Orientation="Horizontal" Spacing="5">
-                                            <Button Content="Use" />
-                                            <Button Content="Drop" />
-                                        </StackPanel>
-                                    </StackPanel>
-                                </Border>
-                                
-                                <TextBlock Text="Equipment" FontWeight="Bold" />
-                                <Border Background="#F5F5F5" Padding="10">
-                                    <StackPanel Spacing="5">
-                                        <TextBlock Text="Weapon: Iron Sword (+10 ATK)" />
-                                        <TextBlock Text="Armor: Leather Armor (+5 DEF)" />
-                                    </StackPanel>
-                                </Border>
-                            </StackPanel>
-                        </Grid>
-                    </TabItem>
-                    <TabItem Header="Dialogue">
-                        <Grid ColumnDefinitions="250,*" Margin="10">
-                            <!-- Dialogue Tree List -->
-                            <ListBox Grid.Column="0" Margin="0,0,10,0">
-                                <ListBoxItem>Elder's Quest</ListBoxItem>
-                                <ListBoxItem>Merchant Dialogue</ListBoxItem>
-                                <ListBoxItem>Guard Patrol</ListBoxItem>
-                            </ListBox>
-                            
-                            <!-- Node Editor -->
-                            <StackPanel Grid.Column="1" Spacing="10">
-                                <TextBlock Text="Node: start" FontWeight="Bold" />
-                                <Border Background="#F5F5F5" Padding="10">
-                                    <StackPanel Spacing="5">
-                                        <TextBlock Text="Speaker:" />
-                                        <TextBox Text="Elder" Width="200" HorizontalAlignment="Left" />
-                                        <TextBlock Text="Text:" />
-                                        <TextBox Text="Welcome, traveler. Our village is in danger..." 
-                                                 AcceptsReturn="True" 
-                                                 TextWrapping="Wrap"
-                                                 Height="80" />
-                                        <TextBlock Text="Auto-advance to: question" />
-                                    </StackPanel>
-                                </Border>
-                                
-                                <TextBlock Text="Choices:" FontWeight="Bold" />
-                                <ItemsControl>
-                                    <Border Background="#F5F5F5" Padding="10" Margin="0,5">
-                                        <StackPanel Spacing="5">
-                                            <TextBox Text="I will help!" />
-                                            <TextBlock Text="→ accept" Foreground="Gray" />
-                                        </StackPanel>
-                                    </Border>
-                                    <Border Background="#F5F5F5" Padding="10" Margin="0,5">
-                                        <StackPanel Spacing="5">
-                                            <TextBox Text="Maybe later." />
-                                            <TextBlock Text="→ decline" Foreground="Gray" />
-                                        </StackPanel>
-                                    </Border>
-                                </ItemsControl>
-                                
-                                <Button Content="Add Choice" HorizontalAlignment="Left" />
-                            </StackPanel>
-                        </Grid>
-                    </TabItem>
-                    <TabItem Header="Quests">
-                        <Grid ColumnDefinitions="250,*" Margin="10">
-                            <!-- Quest List -->
-                            <ListBox Grid.Column="0" Margin="0,0,10,0">
-                                <ListBoxItem>Defeat the Forest Wolves</ListBoxItem>
-                                <ListBoxItem>Gather Healing Herbs</ListBoxItem>
-                                <ListBoxItem>Escort the Merchant</ListBoxItem>
-                            </ListBox>
-                            
-                            <!-- Quest Editor -->
-                            <StackPanel Grid.Column="1" Spacing="10">
-                                <TextBlock Text="Quest Details" FontWeight="Bold" />
-                                <Border Background="#F5F5F5" Padding="10">
-                                    <StackPanel Spacing="5">
-                                        <TextBlock Text="Name:" />
-                                        <TextBox Text="Defeat the Forest Wolves" Width="300" HorizontalAlignment="Left" />
-                                        <TextBlock Text="Description:" />
-                                        <TextBox Text="The village is under attack from wolves. Defeat 5 of them." 
-                                                 AcceptsReturn="True" 
-                                                 TextWrapping="Wrap"
-                                                 Height="60" />
-                                        <TextBlock Text="Priority:" />
-                                        <TextBox Text="1" Width="50" HorizontalAlignment="Left" />
-                                    </StackPanel>
-                                </Border>
-                                
-                                <TextBlock Text="Objectives:" FontWeight="Bold" />
-                                <ItemsControl>
-                                    <Border Background="#F5F5F5" Padding="10" Margin="0,5">
-                                        <StackPanel Spacing="5">
-                                            <TextBox Text="Defeat forest wolves" />
-                                            <StackPanel Orientation="Horizontal" Spacing="10">
-                                                <TextBlock Text="Progress:" />
-                                                <TextBox Text="0" Width="50" />
-                                                <TextBlock Text="/ Target:" />
-                                                <TextBox Text="5" Width="50" />
-                                            </StackPanel>
-                                        </StackPanel>
-                                    </Border>
-                                </ItemsControl>
-                                
-                                <Button Content="Add Objective" HorizontalAlignment="Left" />
-                            </StackPanel>
-                        </Grid>
-                    </TabItem>
-                </TabControl>
-            </Border>
-        </Grid>
-
-        <!-- Status Bar -->
-        <Border DockPanel.Dock="Bottom" Background="#007ACC" Padding="8">
-            <TextBlock Text="Ready" Foreground="White" />
+         <Border DockPanel.Dock="Bottom" Background="#007ACC" Padding="8,4">
+            <TextBlock Text="{Binding StatusMessage}" Foreground="White" FontSize="12" />
         </Border>
+        <!-- Main Content Area -->
+        <Border Background="#1E1E1E">
+            <ContentControl x:Name="WorkspaceContent" />
+        </Border>
+
+        <!-- Status Bar (bottom) -->
+       
     </DockPanel>
 </Window>

@@ -1,0 +1,11 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="AnimaRpg.Editor.Controls.StoryWorkspace">
+    
+    <Grid RowDefinitions="Auto,*">
+        <TextBlock Grid.Row="0" Text="Story Workspace" FontWeight="Bold" FontSize="18" Margin="10" Foreground="White" />
+        <Border Grid.Row="1" Background="#1E1E1E" Margin="10">
+            <TextBlock Text="Dialogue &amp; Quest Editor - Coming Soon" Foreground="Gray" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Border>
+    </Grid>
+</UserControl>

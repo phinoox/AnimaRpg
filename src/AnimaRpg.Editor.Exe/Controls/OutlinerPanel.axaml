@@ -1,0 +1,10 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="AnimaRpg.Editor.Controls.OutlinerPanel">
+    
+    <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="Project Outliner" FontWeight="Bold" 
+                   Margin="10" Foreground="White" />
+        <TreeView x:Name="ProjectTree" Margin="5" />
+    </DockPanel>
+</UserControl>

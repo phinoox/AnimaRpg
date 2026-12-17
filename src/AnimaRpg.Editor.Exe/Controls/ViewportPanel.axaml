@@ -1,0 +1,34 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="AnimaRpg.Editor.Controls.ViewportPanel">
+    
+    <TabControl Background="#252526">
+        <TabItem Header="Welcome">
+            <TextBlock Margin="20" Text="Welcome to AnimaRpg Editor" Foreground="White" />
+        </TabItem>
+        <TabItem Header="Characters">
+            <TextBlock Text="Character Editor (TODO)" Foreground="White" Margin="20" />
+        </TabItem>
+        <TabItem Header="Items">
+            <StackPanel Margin="10" Spacing="5">
+                <Button Content="+ Add Item" Click="OnAddItemClick" HorizontalAlignment="Left" />
+                <TextBlock Text="Items list will appear here" Foreground="Gray" />
+            </StackPanel>
+        </TabItem>
+        <TabItem Header="Dialogues">
+            <StackPanel Margin="10" Spacing="5">
+                <Button Content="+ Add Dialogue" Click="OnAddDialogueClick" HorizontalAlignment="Left" />
+                <TextBlock Text="Dialogues list will appear here" Foreground="Gray" />
+            </StackPanel>
+        </TabItem>
+        <TabItem Header="Quests">
+            <StackPanel Margin="10" Spacing="5">
+                <Button Content="+ Add Quest" Click="OnAddQuestClick" HorizontalAlignment="Left" />
+                <TextBlock Text="Quests list will appear here" Foreground="Gray" />
+            </StackPanel>
+        </TabItem>
+        <TabItem Header="Maps">
+            <TextBlock Text="Map Editor (TODO)" Foreground="White" Margin="20" />
+        </TabItem>
+    </TabControl>
+</UserControl>
