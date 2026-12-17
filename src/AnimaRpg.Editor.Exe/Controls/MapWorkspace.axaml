@@ -33,8 +33,11 @@
                     <Button Content="New Map" Click="OnNewMapClick" />
                     <Button Content="Save Map" Click="OnSaveMapClick" />
                     <Button Content="Delete Map" Click="OnDeleteMapClick" />
+                    <TextBlock x:Name="ZoomLevelText" Text="100%" Foreground="#CCCCCC" VerticalAlignment="Center" Margin="20,0,0,0" />
+                    <Button Content="-" Click="OnZoomOutClick" Padding="8,4" />
+                    <Button Content="+" Click="OnZoomInClick" Padding="8,4" />
                 </StackPanel>
-                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                <ScrollViewer x:Name="MapScrollViewer" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
                     <Canvas x:Name="MapCanvas" Background="#3E3E42" Width="640" Height="640" />
                 </ScrollViewer>
             </DockPanel>

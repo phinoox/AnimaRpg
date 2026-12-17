@@ -17,16 +17,26 @@ public partial class MapWorkspace : UserControl
     private GameMap? _currentMap;
     private Guid? _selectedTileAssetId;
     private TileColor? _selectedTileColor;
+    private bool _isPainting;
+    private bool _isPanning;
+    private Avalonia.Point _panStartPoint;
+    private double _zoomLevel = 1.0;
+    private const double MinZoom = 0.25;
+    private const double MaxZoom = 4.0;
+    private const double ZoomStep = 0.25;
 
     public MapWorkspace()
     {
         InitializeComponent();
-        
+
         // Wire up canvas pointer events
         var mapCanvas = this.FindControl<Canvas>("MapCanvas");
         if (mapCanvas != null)
         {
             mapCanvas.PointerPressed += OnCanvasPointerPressed;
+            mapCanvas.PointerMoved += OnCanvasPointerMoved;
+            mapCanvas.PointerReleased += OnCanvasPointerReleased;
+            mapCanvas.PointerWheelChanged += OnCanvasPointerWheelChanged;
         }
     }
 
@@ -260,6 +270,7 @@ public partial class MapWorkspace : UserControl
         var mapHeightComboBox = this.FindControl<ComboBox>("MapHeightComboBox");
         var mapTileSizeComboBox = this.FindControl<ComboBox>("MapTileSizeComboBox");
         var mapCanvas = this.FindControl<Canvas>("MapCanvas");
+        var zoomText = this.FindControl<TextBlock>("ZoomLevelText");
 
         if (mapInfoText != null)
         {
@@ -267,11 +278,17 @@ public partial class MapWorkspace : UserControl
             mapInfoText.Text = $"Map: {_currentMap.Name} ({_currentMap.Width}x{_currentMap.Height}){dirtyIndicator}";
         }
 
-        // Set canvas size based on map dimensions
+        // Set canvas size based on map dimensions and zoom
         if (mapCanvas != null)
         {
-            mapCanvas.Width = _currentMap.Width * _currentMap.TileSize;
-            mapCanvas.Height = _currentMap.Height * _currentMap.TileSize;
+            mapCanvas.Width = _currentMap.Width * _currentMap.TileSize * _zoomLevel;
+            mapCanvas.Height = _currentMap.Height * _currentMap.TileSize * _zoomLevel;
+        }
+
+        if (zoomText != null)
+        {
+            int zoomPercent = (int)(_zoomLevel * 100);
+            zoomText.Text = $"{zoomPercent}%";
         }
 
         if (mapNameTextBox != null) mapNameTextBox.Text = _currentMap.Name;
@@ -330,13 +347,15 @@ public partial class MapWorkspace : UserControl
 
         mapCanvas.Children.Clear();
 
+        int tileSize = (int)(_currentMap.TileSize * _zoomLevel);
+
         // Render grid lines
         for (int x = 0; x <= _currentMap.Width; x++)
         {
             var line = new Avalonia.Controls.Shapes.Line
             {
-                StartPoint = new Avalonia.Point(x * _currentMap.TileSize, 0),
-                EndPoint = new Avalonia.Point(x * _currentMap.TileSize, _currentMap.Height * _currentMap.TileSize),
+                StartPoint = new Avalonia.Point(x * tileSize, 0),
+                EndPoint = new Avalonia.Point(x * tileSize, _currentMap.Height * tileSize),
                 Stroke = new SolidColorBrush(Color.FromRgb(100, 100, 100)),
                 StrokeThickness = 1
             };
@@ -347,8 +366,8 @@ public partial class MapWorkspace : UserControl
         {
             var line = new Avalonia.Controls.Shapes.Line
             {
-                StartPoint = new Avalonia.Point(0, y * _currentMap.TileSize),
-                EndPoint = new Avalonia.Point(_currentMap.Width * _currentMap.TileSize, y * _currentMap.TileSize),
+                StartPoint = new Avalonia.Point(0, y * tileSize),
+                EndPoint = new Avalonia.Point(_currentMap.Width * tileSize, y * tileSize),
                 Stroke = new SolidColorBrush(Color.FromRgb(100, 100, 100)),
                 StrokeThickness = 1
             };
@@ -369,13 +388,13 @@ public partial class MapWorkspace : UserControl
                         var avaloniaColor = ConvertToAvaloniaColor(tile.Color);
                         var rect = new Avalonia.Controls.Shapes.Rectangle
                         {
-                            Width = _currentMap.TileSize,
-                            Height = _currentMap.TileSize,
+                            Width = tileSize,
+                            Height = tileSize,
                             Fill = avaloniaColor.HasValue ? new SolidColorBrush(avaloniaColor.Value) : null
                         };
-                        
-                        Canvas.SetLeft(rect, x * _currentMap.TileSize);
-                        Canvas.SetTop(rect, y * _currentMap.TileSize);
+
+                        Canvas.SetLeft(rect, x * tileSize);
+                        Canvas.SetTop(rect, y * tileSize);
                         mapCanvas.Children.Add(rect);
                     }
                     else if (tile.AssetId != null && _assetManager != null)
@@ -387,12 +406,12 @@ public partial class MapWorkspace : UserControl
                             var image = new Image
                             {
                                 Source = new Avalonia.Media.Imaging.Bitmap(_assetManager.GetAssetFullPath(asset.Id)),
-                                Width = _currentMap.TileSize,
-                                Height = _currentMap.TileSize
+                                Width = tileSize,
+                                Height = tileSize
                             };
-                            
-                            Canvas.SetLeft(image, x * _currentMap.TileSize);
-                            Canvas.SetTop(image, y * _currentMap.TileSize);
+
+                            Canvas.SetLeft(image, x * tileSize);
+                            Canvas.SetTop(image, y * tileSize);
                             mapCanvas.Children.Add(image);
                         }
                     }
@@ -455,16 +474,68 @@ public partial class MapWorkspace : UserControl
 
     private void OnCanvasPointerPressed(object? sender, PointerPressedEventArgs e)
     {
+        // Right mouse button for panning
+        if (e.GetCurrentPoint(this).Properties.IsRightButtonPressed)
+        {
+            var scrollViewer = this.FindControl<ScrollViewer>("MapScrollViewer");
+            if (scrollViewer != null)
+            {
+                _isPanning = true;
+                _panStartPoint = e.GetPosition(scrollViewer);
+            }
+            e.Handled = true;
+            return;
+        }
+
+        // Left mouse button for painting
+        _isPainting = true;
+        PaintTileAtPosition(e);
+    }
+
+    private void OnCanvasPointerMoved(object? sender, PointerEventArgs e)
+    {
+        if (_isPanning)
+        {
+            var scrollViewer = this.FindControl<ScrollViewer>("MapScrollViewer");
+            if (scrollViewer != null)
+            {
+                var currentPosition = e.GetPosition(scrollViewer);
+                var deltaX = _panStartPoint.X - currentPosition.X;
+                var deltaY = _panStartPoint.Y - currentPosition.Y;
+
+                scrollViewer.Offset = new Avalonia.Vector(
+                    Math.Max(0, scrollViewer.Offset.X + deltaX),
+                    Math.Max(0, scrollViewer.Offset.Y + deltaY)
+                );
+
+                _panStartPoint = currentPosition;
+            }
+            return;
+        }
+
+        if (!_isPainting) return;
+        PaintTileAtPosition(e);
+    }
+
+    private void OnCanvasPointerReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        _isPainting = false;
+        _isPanning = false;
+    }
+
+    private void PaintTileAtPosition(PointerEventArgs e)
+    {
         if (_currentMap == null) return;
         if (_selectedTileAssetId == null && _selectedTileColor == null) return;
 
         var mapCanvas = this.FindControl<Canvas>("MapCanvas");
         if (mapCanvas == null) return;
 
-        // Get click position relative to canvas
+        // Get click position relative to canvas, adjusted for zoom
         var position = e.GetPosition(mapCanvas);
-        int tileX = (int)(position.X / _currentMap.TileSize);
-        int tileY = (int)(position.Y / _currentMap.TileSize);
+        int tileSize = (int)(_currentMap.TileSize * _zoomLevel);
+        int tileX = (int)(position.X / tileSize);
+        int tileY = (int)(position.Y / tileSize);
 
         // Paint tile
         var tile = new MapTile
@@ -476,9 +547,56 @@ public partial class MapWorkspace : UserControl
 
         _currentMap.SetTile(tileX, tileY, tile);
         RenderMapTiles();
-        
+
         // Update UI to show dirty indicator
         UpdateMapUI();
+    }
+
+    private void OnCanvasPointerWheelChanged(object? sender, PointerWheelEventArgs e)
+    {
+        if (e.Delta.Y > 0)
+        {
+            SetZoomLevel(_zoomLevel + ZoomStep);
+        }
+        else
+        {
+            SetZoomLevel(_zoomLevel - ZoomStep);
+        }
+        e.Handled = true;
+    }
+
+    private void OnZoomInClick(object? sender, RoutedEventArgs e)
+    {
+        SetZoomLevel(_zoomLevel + ZoomStep);
+    }
+
+    private void OnZoomOutClick(object? sender, RoutedEventArgs e)
+    {
+        SetZoomLevel(_zoomLevel - ZoomStep);
+    }
+
+    private void SetZoomLevel(double zoom)
+    {
+        _zoomLevel = Math.Clamp(zoom, MinZoom, MaxZoom);
+
+        var mapCanvas = this.FindControl<Canvas>("MapCanvas");
+        var zoomText = this.FindControl<TextBlock>("ZoomLevelText");
+
+        if (mapCanvas != null && _currentMap != null)
+        {
+            // Update canvas size based on zoom
+            mapCanvas.Width = _currentMap.Width * _currentMap.TileSize * _zoomLevel;
+            mapCanvas.Height = _currentMap.Height * _currentMap.TileSize * _zoomLevel;
+        }
+
+        if (zoomText != null)
+        {
+            int zoomPercent = (int)(_zoomLevel * 100);
+            zoomText.Text = $"{zoomPercent}%";
+        }
+
+        // Re-render tiles with new size
+        RenderMapTiles();
     }
 }
 
