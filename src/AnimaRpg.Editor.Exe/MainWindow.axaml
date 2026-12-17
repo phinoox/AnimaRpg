@@ -38,9 +38,9 @@
         </Menu>
 
         <!-- Toolbar -->
-        <Border DockPanel.Dock="Top" Background="#F0F0F0" Padding="5">
-            <StackPanel Orientation="Horizontal" Spacing="5">
-                <Button Content="New" />
+        <Border DockPanel.Dock="Top" Background="#2D2D30" Padding="8">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Content="New" Classes="accent" />
                 <Button Content="Open" />
                 <Button Content="Save" />
                 <Separator />
@@ -55,7 +55,7 @@
         <!-- Main Content Area -->
         <Grid ColumnDefinitions="250,*">
             <!-- Left Panel - Project Browser -->
-            <Border Grid.Column="0" Background="#E8E8E8" BorderBrush="#CCCCCC" BorderThickness="0,0,1,0">
+            <Border Grid.Column="0" Background="#252526" BorderBrush="#3E3E42" BorderThickness="0,0,1,0">
                 <TreeView>
                     <TreeViewItem Header="Project">
                         <TreeViewItem Header="Maps" />
@@ -203,8 +203,8 @@
         </Grid>
 
         <!-- Status Bar -->
-        <Border DockPanel.Dock="Bottom" Background="#F0F0F0" Padding="5">
-            <TextBlock Text="Ready" />
+        <Border DockPanel.Dock="Bottom" Background="#007ACC" Padding="8">
+            <TextBlock Text="Ready" Foreground="White" />
         </Border>
     </DockPanel>
 </Window>
