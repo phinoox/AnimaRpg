@@ -1,0 +1,65 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="using:AnimaRpg.Editor"
+        mc:Ignorable="d"
+        x:Class="AnimaRpg.Editor.Controls.ProjectSettingsDialog"
+        Title="Project Settings"
+        Width="500"
+        Height="400"
+        WindowStartupLocation="CenterOwner"
+        CanResize="False">
+
+    <Design.DataContext>
+        <local:EditorViewModel />
+    </Design.DataContext>
+
+    <Panel>
+        <!-- Background -->
+        <Border Background="#2D2D30" />
+
+        <Grid Margin="20" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,*">
+            <!-- Header -->
+            <TextBlock Grid.Row="0" Text="Project Settings" FontSize="20" FontWeight="Bold" Foreground="White" Margin="0,0,0,20" />
+
+            <!-- Project Name -->
+            <StackPanel Grid.Row="1" Spacing="8" Margin="0,0,0,16">
+                <TextBlock Text="Project Name" Foreground="#CCCCCC" FontSize="12" />
+                <TextBox x:Name="NameTextBox" Watermark="Project Name" />
+            </StackPanel>
+
+            <!-- Description -->
+            <StackPanel Grid.Row="2" Spacing="8" Margin="0,0,0,16">
+                <TextBlock Text="Description" Foreground="#CCCCCC" FontSize="12" />
+                <TextBox x:Name="DescriptionTextBox" Watermark="Description" AcceptsReturn="True" Height="80" />
+            </StackPanel>
+
+            <!-- Author -->
+            <StackPanel Grid.Row="3" Spacing="8" Margin="0,0,0,16">
+                <TextBlock Text="Author" Foreground="#CCCCCC" FontSize="12" />
+                <TextBox x:Name="AuthorTextBox" Watermark="Author Name" />
+            </StackPanel>
+
+            <!-- Version (read-only) -->
+            <StackPanel Grid.Row="4" Spacing="8" Margin="0,0,0,16">
+                <TextBlock Text="Version" Foreground="#CCCCCC" FontSize="12" />
+                <TextBox x:Name="VersionTextBox" Watermark="Version" IsEnabled="False" />
+            </StackPanel>
+
+            <!-- Created/Modified info -->
+            <Border Grid.Row="5" Background="#1E1E1E" CornerRadius="4" Padding="12" Margin="0,0,0,16">
+                <StackPanel Spacing="4">
+                    <TextBlock x:Name="CreatedTextBlock" Foreground="#888888" FontSize="11" />
+                    <TextBlock x:Name="ModifiedTextBlock" Foreground="#888888" FontSize="11" />
+                </StackPanel>
+            </Border>
+
+            <!-- Buttons -->
+            <StackPanel Grid.Row="6" Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right">
+                <Button x:Name="CancelButton" Content="Cancel" Click="OnCancelClick" Padding="20,8" />
+                <Button x:Name="SaveButton" Content="Save" Click="OnSaveClick" Padding="20,8" />
+            </StackPanel>
+        </Grid>
+    </Panel>
+</Window>

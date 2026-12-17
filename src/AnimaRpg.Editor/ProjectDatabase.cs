@@ -2,178 +2,159 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
+using AnimaRpg.Editor.Models;
+using AnimaRpg.GameSystems;
 
 namespace AnimaRpg.Editor;
 
 /// <summary>
 /// JSON-based project database for storing game data.
+/// Uses .agame extension for project files.
 /// </summary>
 public class ProjectDatabase : IDisposable
 {
+    public const string ProjectExtension = ".agame";
+
     private readonly string _projectPath;
-    private readonly string _dataFilePath;
+    private readonly string _projectFilePath;
+    private ProjectSettings _settings;
     private ProjectData _data;
+
+    public ProjectSettings Settings => _settings;
 
     public ProjectDatabase(string projectPath)
     {
         _projectPath = projectPath;
         Directory.CreateDirectory(projectPath);
-        _dataFilePath = Path.Combine(projectPath, "project.json");
+
+        // Project file is named after the directory with .agame extension
+        string projectName = Path.GetFileName(projectPath);
+        _projectFilePath = Path.Combine(projectPath, projectName + ProjectExtension);
+
+        _settings = LoadSettings();
         _data = LoadData();
     }
 
-    public void SaveProject()
+    public void Save()
     {
         var options = new JsonSerializerOptions { WriteIndented = true };
-        string json = JsonSerializer.Serialize(_data, options);
-        File.WriteAllText(_dataFilePath, json);
+        var projectFile = new ProjectFile { Settings = _settings, Data = _data };
+        string json = JsonSerializer.Serialize(projectFile, options);
+        File.WriteAllText(_projectFilePath, json);
     }
 
-    public string? LoadProject()
+    private ProjectSettings LoadSettings()
     {
-        if (File.Exists(_dataFilePath))
-            return File.ReadAllText(_dataFilePath);
-        return null;
-    }
-
-    // Character operations
-    public void SaveCharacter(string id, string name, string type, string data)
-    {
-        var character = _data.Characters.FirstOrDefault(c => c.Id == id);
-        if (character == null)
-        {
-            _data.Characters.Add(new CharacterData { Id = id, Name = name, Type = type, Data = data });
-        }
-        else
-        {
-            character.Name = name;
-            character.Type = type;
-            character.Data = data;
-        }
-        SaveProject();
-    }
-
-    public List<CharacterData> GetAllCharacters() => _data.Characters;
-
-    // Item operations
-    public void SaveItem(string id, string name, string type, string data)
-    {
-        var item = _data.Items.FirstOrDefault(i => i.Id == id);
-        if (item == null)
-        {
-            _data.Items.Add(new ItemData { Id = id, Name = name, Type = type, Data = data });
-        }
-        else
-        {
-            item.Name = name;
-            item.Type = type;
-            item.Data = data;
-        }
-        SaveProject();
-    }
-
-    public List<ItemData> GetAllItems() => _data.Items;
-
-    // Quest operations
-    public void SaveQuest(string id, string name, string description, string data)
-    {
-        var quest = _data.Quests.FirstOrDefault(q => q.Id == id);
-        if (quest == null)
-        {
-            _data.Quests.Add(new QuestData { Id = id, Name = name, Description = description, Data = data });
-        }
-        else
-        {
-            quest.Name = name;
-            quest.Description = description;
-            quest.Data = data;
-        }
-        SaveProject();
-    }
-
-    public List<QuestData> GetAllQuests() => _data.Quests;
-
-    // Dialogue operations
-    public void SaveDialogue(string id, string name, string data)
-    {
-        var dialogue = _data.Dialogues.FirstOrDefault(d => d.Id == id);
-        if (dialogue == null)
-        {
-            _data.Dialogues.Add(new DialogueData { Id = id, Name = name, Data = data });
-        }
-        else
-        {
-            dialogue.Name = name;
-            dialogue.Data = data;
-        }
-        SaveProject();
-    }
-
-    public List<DialogueData> GetAllDialogues() => _data.Dialogues;
-
-    private ProjectData LoadData()
-    {
-        if (File.Exists(_dataFilePath))
+        if (File.Exists(_projectFilePath))
         {
             try
             {
-                string json = File.ReadAllText(_dataFilePath);
-                return JsonSerializer.Deserialize<ProjectData>(json) ?? new ProjectData();
+                string json = File.ReadAllText(_projectFilePath);
+                var projectFile = JsonSerializer.Deserialize<ProjectFile>(json);
+                return projectFile?.Settings ?? new ProjectSettings();
             }
             catch
             {
-                // If deserialization fails, start with empty data
+                return new ProjectSettings();
+            }
+        }
+        return new ProjectSettings();
+    }
+
+    private ProjectData LoadData()
+    {
+        // Load from .agame file
+        if (File.Exists(_projectFilePath))
+        {
+            try
+            {
+                string json = File.ReadAllText(_projectFilePath);
+                var projectFile = JsonSerializer.Deserialize<ProjectFile>(json);
+                return projectFile?.Data ?? new ProjectData();
+            }
+            catch
+            {
                 return new ProjectData();
             }
         }
         return new ProjectData();
     }
 
+    // Character operations
+    public void SaveCharacter(Character character)
+    {
+        var existing = _data.Characters.FirstOrDefault(c => c.Id == character.Id);
+        if (existing == null)
+        {
+            _data.Characters.Add(character);
+        }
+        else
+        {
+            // Update existing character properties
+            existing.Name = character.Name;
+            existing.Level = character.Level;
+            existing.Experience = character.Experience;
+            existing.ExperienceToLevel = character.ExperienceToLevel;
+            existing.MaxHealth = character.MaxHealth;
+            existing.CurrentHealth = character.CurrentHealth;
+            existing.Attack = character.Attack;
+            existing.Defense = character.Defense;
+            existing.Magic = character.Magic;
+            existing.Resistance = character.Resistance;
+            existing.Speed = character.Speed;
+        }
+        Save();
+    }
+
+    public List<Character> GetAllCharacters() => _data.Characters;
+
+    // Item operations
+    public void SaveItem(InventoryItem item)
+    {
+        var existing = _data.Items.FirstOrDefault(i => i.Id == item.Id);
+        if (existing == null)
+        {
+            _data.Items.Add(item);
+        }
+        else
+        {
+            // Update existing item properties
+            existing.Name = item.Name;
+            existing.Description = item.Description;
+            existing.Value = item.Value;
+            existing.Rarity = item.Rarity;
+            existing.MaxStackSize = item.MaxStackSize;
+            existing.IsEquippable = item.IsEquippable;
+            existing.EquipSlot = item.EquipSlot;
+        }
+        Save();
+    }
+
+    public List<InventoryItem> GetAllItems() => _data.Items;
+
+    // Quest operations
+    public void SaveQuest(Quest quest)
+    {
+        var existing = _data.Quests.FirstOrDefault(q => q.Id == quest.Id);
+        if (existing == null)
+        {
+            _data.Quests.Add(quest);
+        }
+        else
+        {
+            // Update existing quest properties
+            existing.Name = quest.Name;
+            existing.Description = quest.Description;
+            existing.State = quest.State;
+            existing.Priority = quest.Priority;
+        }
+        Save();
+    }
+
+    public List<Quest> GetAllQuests() => _data.Quests;
+
     public void Dispose()
     {
         // Cleanup if needed
     }
-}
-
-// Data classes for JSON serialization
-public class ProjectData
-{
-    public string Name { get; set; } = string.Empty;
-    public string Version { get; set; } = "1.0.0";
-    public DateTime Created { get; set; } = DateTime.Now;
-    public List<CharacterData> Characters { get; set; } = new();
-    public List<ItemData> Items { get; set; } = new();
-    public List<QuestData> Quests { get; set; } = new();
-    public List<DialogueData> Dialogues { get; set; } = new();
-}
-
-public class CharacterData
-{
-    public string Id { get; set; } = string.Empty;
-    public string Name { get; set; } = string.Empty;
-    public string Type { get; set; } = string.Empty;
-    public string Data { get; set; } = string.Empty; // JSON serialized stats
-}
-
-public class ItemData
-{
-    public string Id { get; set; } = string.Empty;
-    public string Name { get; set; } = string.Empty;
-    public string Type { get; set; } = string.Empty;
-    public string Data { get; set; } = string.Empty; // JSON serialized properties
-}
-
-public class QuestData
-{
-    public string Id { get; set; } = string.Empty;
-    public string Name { get; set; } = string.Empty;
-    public string Description { get; set; } = string.Empty;
-    public string Data { get; set; } = string.Empty; // JSON serialized objectives/state
-}
-
-public class DialogueData
-{
-    public string Id { get; set; } = string.Empty;
-    public string Name { get; set; } = string.Empty;
-    public string Data { get; set; } = string.Empty; // JSON serialized dialogue tree
 }

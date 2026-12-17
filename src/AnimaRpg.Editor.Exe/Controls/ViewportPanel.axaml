@@ -15,12 +15,6 @@
                 <TextBlock Text="Items list will appear here" Foreground="Gray" />
             </StackPanel>
         </TabItem>
-        <TabItem Header="Dialogues">
-            <StackPanel Margin="10" Spacing="5">
-                <Button Content="+ Add Dialogue" Click="OnAddDialogueClick" HorizontalAlignment="Left" />
-                <TextBlock Text="Dialogues list will appear here" Foreground="Gray" />
-            </StackPanel>
-        </TabItem>
         <TabItem Header="Quests">
             <StackPanel Margin="10" Spacing="5">
                 <Button Content="+ Add Quest" Click="OnAddQuestClick" HorizontalAlignment="Left" />

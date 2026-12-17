@@ -1,6 +1,7 @@
+using AnimaRpg.GameSystems;
 namespace AnimaRpg.UserScripts;
 
-using AnimaRpg.GameEngine;
+using AnimaRpg.GameSystems;
 
 /// <summary>
 /// Example: A custom character class that users would write

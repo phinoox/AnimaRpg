@@ -6,7 +6,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\AnimaRpg.GameEngine\AnimaRpg.GameEngine.csproj" />
+    <ProjectReference Include="..\AnimaRpg.GameSystems\AnimaRpg.GameSystems.csproj" />
   </ItemGroup>
 
 </Project>

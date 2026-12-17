@@ -1,4 +1,4 @@
-namespace AnimaRpg.GameEngine;
+namespace AnimaRpg.GameSystems;
 
 /// <summary>
 /// Base class for all characters (player, NPCs, enemies).

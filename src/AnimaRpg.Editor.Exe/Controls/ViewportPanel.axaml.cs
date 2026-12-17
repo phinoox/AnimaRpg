@@ -33,9 +33,4 @@ public partial class ViewportPanel : UserControl
     {
         _viewModel?.AddQuest("New Quest", "Quest description");
     }
-
-    private void OnAddDialogueClick(object? sender, RoutedEventArgs e)
-    {
-        _viewModel?.AddDialogue("New Dialogue");
-    }
 }

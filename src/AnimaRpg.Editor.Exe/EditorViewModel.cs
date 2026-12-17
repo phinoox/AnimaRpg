@@ -2,6 +2,8 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using AnimaRpg.Editor;
+using AnimaRpg.Editor.Models;
+using AnimaRpg.GameSystems;
 
 namespace AnimaRpg.Editor;
 
@@ -75,6 +77,13 @@ public class EditorViewModel : INotifyPropertyChanged
             ProjectName = name;
             ProjectPath = path;
             _database = new ProjectDatabase(path);
+            
+            // Set project settings
+            _database.Settings.Name = name;
+            _database.Settings.Created = DateTime.Now;
+            _database.Settings.Modified = DateTime.Now;
+            _database.Save();
+            
             IsProjectOpen = true;
             LoadProjectData();
             StatusMessage = $"New project '{name}' created";
@@ -92,6 +101,10 @@ public class EditorViewModel : INotifyPropertyChanged
             ProjectPath = path;
             _database = new ProjectDatabase(path);
             IsProjectOpen = true;
+            
+            // Load project name from settings
+            ProjectName = _database.Settings.Name;
+            
             LoadProjectData();
             StatusMessage = $"Project '{ProjectName}' opened";
         }
@@ -99,6 +112,45 @@ public class EditorViewModel : INotifyPropertyChanged
         {
             StatusMessage = $"Error opening project: {ex.Message}";
         }
+    }
+
+    public void SaveProject()
+    {
+        if (!IsProjectOpen || _database == null)
+        {
+            StatusMessage = "No project to save";
+            return;
+        }
+
+        try
+        {
+            _database.Settings.Modified = DateTime.Now;
+            _database.Save();
+            StatusMessage = "Project saved";
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Error saving project: {ex.Message}";
+        }
+    }
+
+    public ProjectSettings? GetProjectSettings()
+    {
+        return _database?.Settings;
+    }
+
+    public void UpdateProjectSettings(string name, string description, string author)
+    {
+        if (_database == null) return;
+
+        _database.Settings.Name = name;
+        _database.Settings.Description = description;
+        _database.Settings.Author = author;
+        _database.Settings.Modified = DateTime.Now;
+        _database.Save();
+
+        ProjectName = name;
+        StatusMessage = "Project settings updated";
     }
 
     private void LoadProjectData()
@@ -125,69 +177,39 @@ public class EditorViewModel : INotifyPropertyChanged
         if (_database == null) return;
 
         // Load characters
-        foreach (var charData in _database.GetAllCharacters())
+        foreach (var character in _database.GetAllCharacters())
         {
             Characters.Add(new CharacterEntry
             {
-                Id = charData.Id,
-                Name = charData.Name,
-                Type = charData.Type
+                Id = character.Id,
+                Name = character.Name,
+                Type = "BaseCharacter" // TODO: Determine type from actual character class
             });
-            charactersNode.Children.Add(new OutlinerNode { Name = charData.Name, Type = "character" });
+            charactersNode.Children.Add(new OutlinerNode { Name = character.Name, Type = "character" });
         }
 
         // Load items
-        foreach (var itemData in _database.GetAllItems())
+        foreach (var item in _database.GetAllItems())
         {
             Items.Add(new ItemEntry
             {
-                Id = itemData.Id,
-                Name = itemData.Name,
-                Type = itemData.Type
+                Id = item.Id,
+                Name = item.Name,
+                Type = item.GetType().Name // Use actual type name
             });
-            itemsNode.Children.Add(new OutlinerNode { Name = itemData.Name, Type = "item" });
+            itemsNode.Children.Add(new OutlinerNode { Name = item.Name, Type = "item" });
         }
 
         // Load quests
-        foreach (var questData in _database.GetAllQuests())
+        foreach (var quest in _database.GetAllQuests())
         {
             Quests.Add(new QuestEntry
             {
-                Id = questData.Id,
-                Name = questData.Name,
-                Description = questData.Description
+                Id = quest.Id,
+                Name = quest.Name,
+                Description = quest.Description
             });
-            questsNode.Children.Add(new OutlinerNode { Name = questData.Name, Type = "quest" });
-        }
-
-        // Load dialogues
-        foreach (var dialogueData in _database.GetAllDialogues())
-        {
-            Dialogues.Add(new DialogueEntry
-            {
-                Id = dialogueData.Id,
-                Name = dialogueData.Name
-            });
-            dialoguesNode.Children.Add(new OutlinerNode { Name = dialogueData.Name, Type = "dialogue" });
-        }
-    }
-
-    public void SaveProject()
-    {
-        if (!IsProjectOpen || _database == null)
-        {
-            StatusMessage = "No project to save";
-            return;
-        }
-
-        try
-        {
-            _database.SaveProject();
-            StatusMessage = "Project saved";
-        }
-        catch (Exception ex)
-        {
-            StatusMessage = $"Error saving project: {ex.Message}";
+            questsNode.Children.Add(new OutlinerNode { Name = quest.Name, Type = "quest" });
         }
     }
 
@@ -202,14 +224,16 @@ public class EditorViewModel : INotifyPropertyChanged
     }
 
     // Add new entries
-    public void AddCharacter(string name, string type = "HeroCharacter")
+    public void AddCharacter(string name)
     {
         if (!IsProjectOpen || _database == null) return;
 
         string id = Guid.NewGuid().ToString();
-        var character = new CharacterEntry { Id = id, Name = name, Type = type };
+        // TODO: Create actual Character instance based on type selection
+        var character = new CharacterEntry { Id = id, Name = name, Type = "BaseCharacter" };
         Characters.Add(character);
-        _database.SaveCharacter(id, name, type, "{}");
+        
+        // TODO: Save actual Character object to database
         StatusMessage = $"Character '{name}' added";
     }
 
@@ -220,7 +244,8 @@ public class EditorViewModel : INotifyPropertyChanged
         string id = Guid.NewGuid().ToString();
         var item = new ItemEntry { Id = id, Name = name, Description = description, Value = value };
         Items.Add(item);
-        _database.SaveItem(id, name, "HealthPotion", "{}");
+        
+        // TODO: Save actual InventoryItem object to database
         StatusMessage = $"Item '{name}' added";
     }
 
@@ -231,19 +256,9 @@ public class EditorViewModel : INotifyPropertyChanged
         string id = Guid.NewGuid().ToString();
         var quest = new QuestEntry { Id = id, Name = name, Description = description };
         Quests.Add(quest);
-        _database.SaveQuest(id, name, description, "{}");
+        
+        // TODO: Save actual Quest object to database
         StatusMessage = $"Quest '{name}' added";
-    }
-
-    public void AddDialogue(string name)
-    {
-        if (!IsProjectOpen || _database == null) return;
-
-        string id = Guid.NewGuid().ToString();
-        var dialogue = new DialogueEntry { Id = id, Name = name };
-        Dialogues.Add(dialogue);
-        _database.SaveDialogue(id, name, "{}");
-        StatusMessage = $"Dialogue '{name}' added";
     }
 
     protected void OnPropertyChanged([CallerMemberName] string? propertyName = null)

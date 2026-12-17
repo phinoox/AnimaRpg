@@ -17,7 +17,7 @@
                 <Button Content="Save" Click="OnToolbarSaveClick" />
                 <Separator />
                 <Button Content="Export" />
-                <Button Content="Settings" />
+                <Button x:Name="SettingsButton" Content="Settings" Click="OnToolbarSettingsClick" />
                 <Separator />
                 <controls:WorkspaceSwitcher x:Name="WorkspaceSwitcher" />
             </StackPanel>

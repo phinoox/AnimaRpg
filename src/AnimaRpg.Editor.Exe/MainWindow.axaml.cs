@@ -21,22 +21,29 @@ public partial class MainWindow : Window
         InitializeComponent();
         _viewModel = new EditorViewModel();
         DataContext = _viewModel;
-        
+
         // Create workspaces
         _mapWorkspace = new MapWorkspace();
         _storyWorkspace = new StoryWorkspace();
         _dataWorkspace = new DataWorkspace();
         _scriptWorkspace = new ScriptWorkspace();
-        
+
         // Set initial workspace
         var workspaceContent = this.FindControl<ContentControl>("WorkspaceContent");
         workspaceContent?.Content = _mapWorkspace;
-        
+
         // Wire up workspace switcher
         var workspaceSwitcher = this.FindControl<WorkspaceSwitcher>("WorkspaceSwitcher");
         if (workspaceSwitcher != null)
         {
             workspaceSwitcher.WorkspaceChanged += OnWorkspaceChanged;
+        }
+
+        // Wire up Settings button
+        var settingsButton = this.FindControl<Button>("SettingsButton");
+        if (settingsButton != null)
+        {
+            settingsButton.Click += OnToolbarSettingsClick;
         }
     }
 
@@ -89,6 +96,29 @@ public partial class MainWindow : Window
     private void OnToolbarSaveClick(object? sender, RoutedEventArgs e)
     {
         _viewModel.SaveProject();
+    }
+
+    private async void OnToolbarSettingsClick(object? sender, RoutedEventArgs e)
+    {
+        var settings = _viewModel.GetProjectSettings();
+        if (settings == null)
+        {
+            _viewModel.StatusMessage = "No project open";
+            return;
+        }
+
+        var dialog = new ProjectSettingsDialog(settings);
+        await dialog.ShowDialog(this);
+
+        if (dialog.IsSaved)
+        {
+            var updatedSettings = dialog.GetUpdatedSettings();
+            if (updatedSettings != null)
+            {
+                _viewModel.UpdateProjectSettings(updatedSettings.Name, updatedSettings.Description, updatedSettings.Author);
+                UpdateTitle();
+            }
+        }
     }
 
     private async void UpdateTitle()

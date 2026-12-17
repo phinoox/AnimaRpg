@@ -1,4 +1,4 @@
-namespace AnimaRpg.GameEngine;
+namespace AnimaRpg.GameSystems;
 
 /// <summary>
 /// Base class for all inventory items (weapons, armor, consumables, quests).
