@@ -1,0 +1,23 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:dataTypes="using:AnimaRpg.Editor.Controls.DataTypes"
+             x:Class="AnimaRpg.Editor.Controls.DataWorkspace">
+
+    <Grid RowDefinitions="Auto,*">
+        <!-- Top Bar: Data Type Selector -->
+        <Border Grid.Row="0" Background="#252526" Padding="10" BorderBrush="#3E3E42" BorderThickness="0,0,0,1">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+                <TextBlock Text="Data Type:" Foreground="White" VerticalAlignment="Center" FontWeight="Bold" />
+                <ComboBox x:Name="DataTypeComboBox" Width="150" SelectionChanged="OnDataTypeChanged">
+                    <ComboBoxItem Content="Characters" Tag="Character" IsSelected="True" />
+                    <ComboBoxItem Content="Items" Tag="Item" />
+                    <ComboBoxItem Content="Quests" Tag="Quest" />
+                </ComboBox>
+                <Button Content="+" Click="OnNewItemClick" Padding="8,4" FontWeight="Bold" ToolTip.Tip="Create new item of selected type" />
+            </StackPanel>
+        </Border>
+
+        <!-- Content Area: Swappable Editors -->
+        <ContentControl x:Name="EditorContent" Grid.Row="1" />
+    </Grid>
+</UserControl>

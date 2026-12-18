@@ -46,6 +46,9 @@
                 <MenuItem Header="_About" Click="OnMenuAbout" />
             </MenuItem>
         </Menu>
+        <Border DockPanel.Dock="Bottom" Background="#007ACC" Padding="8,4">
+            <TextBlock Text="{Binding StatusMessage}" Foreground="White" FontSize="12" />
+        </Border>
 
         <!-- Workspace Tabs -->
         <TabControl DockPanel.Dock="Top" x:Name="WorkspaceTabs" Background="#2D2D30">
@@ -64,13 +67,6 @@
         </TabControl>
 
         <!-- Status Bar -->
-        <Border DockPanel.Dock="Bottom" Background="#007ACC" Padding="8,4">
-            <TextBlock Text="{Binding StatusMessage}" Foreground="White" FontSize="12" />
-        </Border>
-
-        <!-- Main Content Area (not used with tabs) -->
-        <Border Background="#1E1E1E">
-            <TextBlock Text="Workspace content" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="Gray" />
-        </Border>
+        
     </DockPanel>
 </Window>

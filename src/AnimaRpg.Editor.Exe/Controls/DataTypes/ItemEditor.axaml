@@ -1,0 +1,32 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="AnimaRpg.Editor.Controls.DataTypes.ItemEditor">
+
+    <Grid ColumnDefinitions="200,*,300">
+        <!-- Left Panel: Item List -->
+        <Border Grid.Column="0" Background="#2D2D30" Padding="10">
+            <DockPanel>
+                <ListBox x:Name="ItemList" Background="#1E1E1E" Foreground="White" />
+            </DockPanel>
+        </Border>
+
+        <!-- Center: Preview Area -->
+        <Border Grid.Column="1" Background="#1E1E1E" Padding="10">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="Item Preview" FontWeight="Bold" Foreground="White" Margin="0,0,0,10" />
+                <Border Background="#2D2D30" CornerRadius="4">
+                    <TextBlock x:Name="PreviewText" Text="Item editor coming soon..."
+                               Foreground="Gray" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+            </DockPanel>
+        </Border>
+
+        <!-- Right Panel: Properties -->
+        <Border Grid.Column="2" Background="#2D2D30" Padding="10">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="Item Properties" FontWeight="Bold" Foreground="White" Margin="0,0,0,10" />
+                <TextBlock Text="Coming soon..." Foreground="Gray" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

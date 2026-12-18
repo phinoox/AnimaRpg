@@ -5,15 +5,18 @@ using AnimaRpg.Editor;
 using AnimaRpg.Editor.Models;
 using AnimaRpg.GameSystems;
 
-namespace AnimaRpg.Editor.Controls;
+namespace AnimaRpg.Editor.Controls.DataTypes;
 
-public partial class DataWorkspace : UserControl
+public partial class CharacterEditor : UserControl, IDataEditor
 {
     private EditorViewModel? _viewModel;
     private NpcCharacter? _currentCharacter;
     private bool _isEditing;
 
-    public DataWorkspace()
+    public string DisplayName => "Characters";
+    public string Icon => "👤";
+
+    public CharacterEditor()
     {
         InitializeComponent();
     }
@@ -21,72 +24,55 @@ public partial class DataWorkspace : UserControl
     public void SetViewModel(EditorViewModel viewModel)
     {
         _viewModel = viewModel;
+    }
 
-        // Subscribe to project events
-        _viewModel.ProjectOpened += OnProjectOpened;
-        _viewModel.ProjectClosed += OnProjectClosed;
+    public void LoadData()
+    {
+        if (_viewModel == null) return;
 
-        // Initialize if project is already open
-        if (_viewModel.IsProjectOpen)
+        var characterList = this.FindControl<ListBox>("CharacterList");
+        if (characterList == null) return;
+
+        characterList.Items.Clear();
+        foreach (var entry in _viewModel.Characters)
         {
-            InitializeCharacters();
+            characterList.Items.Add(entry);
         }
     }
 
-    private void OnProjectOpened(object? sender, EventArgs e)
-    {
-        // Reload characters from database into view model
-        _viewModel?.ReloadCharacters();
-        InitializeCharacters();
-    }
-
-    private void OnProjectClosed(object? sender, EventArgs e)
+    public void ClearSelection()
     {
         _currentCharacter = null;
         _isEditing = false;
-        UpdateCharacterList();
-        ClearForm();
+
+        var charNameTextBox = this.FindControl<TextBox>("CharNameTextBox");
+        var charDescriptionTextBox = this.FindControl<TextBox>("CharDescriptionTextBox");
+        var previewText = this.FindControl<TextBlock>("PreviewText");
+
+        if (charNameTextBox != null) charNameTextBox.Text = string.Empty;
+        if (charDescriptionTextBox != null) charDescriptionTextBox.Text = string.Empty;
+        if (previewText != null) previewText.Text = "Select a character to preview";
+
+        SetFormEnabled(false);
     }
+
+    public Control GetControl() => this;
 
     private void InitializeComponent()
     {
         AvaloniaXamlLoader.Load(this);
     }
 
-    private void InitializeCharacters()
-    {
-        UpdateCharacterList();
-    }
-
-    private void UpdateCharacterList()
-    {
-        var characterListBox = this.FindControl<ListBox>("CharacterListBox");
-        if (characterListBox == null) return;
-
-        characterListBox.Items.Clear();
-
-        if (_viewModel == null) return;
-
-        foreach (var entry in _viewModel.Characters)
-        {
-            characterListBox.Items.Add(entry);
-        }
-    }
-
     private void OnCharacterSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        var characterListBox = this.FindControl<ListBox>("CharacterListBox");
-        if (characterListBox?.SelectedItem is not CharacterEntry entry) return;
+        var characterList = this.FindControl<ListBox>("CharacterList");
+        if (characterList?.SelectedItem is not CharacterEntry entry) return;
 
         LoadCharacter(entry.Id);
     }
 
     private void LoadCharacter(string id)
     {
-        var characterListBox = this.FindControl<ListBox>("CharacterListBox");
-        if (characterListBox?.SelectedItem is not CharacterEntry entry) return;
-
-        // Load actual character from database
         _currentCharacter = _viewModel?.Database?.GetNpcCharacter(id);
 
         var charNameTextBox = this.FindControl<TextBox>("CharNameTextBox");
@@ -113,26 +99,11 @@ public partial class DataWorkspace : UserControl
         }
         else
         {
-            // Fallback to entry data if character not found in database
-            if (charNameTextBox != null) charNameTextBox.Text = entry.Name;
-            if (previewText != null) previewText.Text = $"Editing: {entry.Name}";
+            if (charNameTextBox != null) charNameTextBox.Text = string.Empty;
+            if (previewText != null) previewText.Text = "Character not found";
         }
 
-        // Reset edit mode
         _isEditing = false;
-        SetFormEnabled(false);
-    }
-
-    private void ClearForm()
-    {
-        var charNameTextBox = this.FindControl<TextBox>("CharNameTextBox");
-        var charDescriptionTextBox = this.FindControl<TextBox>("CharDescriptionTextBox");
-        var previewText = this.FindControl<TextBlock>("PreviewText");
-
-        if (charNameTextBox != null) charNameTextBox.Text = string.Empty;
-        if (charDescriptionTextBox != null) charDescriptionTextBox.Text = string.Empty;
-        if (previewText != null) previewText.Text = "Select a character to edit";
-
         SetFormEnabled(false);
     }
 
@@ -165,49 +136,16 @@ public partial class DataWorkspace : UserControl
         if (charSpeedTextBox != null) charSpeedTextBox.IsEnabled = _isEditing;
     }
 
-    private async void OnNewCharacterClick(object? sender, RoutedEventArgs e)
-    {
-        if (_viewModel == null || _viewModel.Database == null) return;
-
-        // Create a new character dialog
-        var dialog = new NewCharacterDialog();
-        var mainWindow = MainWindow.Instance;
-        if (mainWindow != null)
-        {
-            await dialog.ShowDialog(mainWindow);
-        }
-
-        if (dialog.IsCreated && !string.IsNullOrWhiteSpace(dialog.CharacterName))
-        {
-            // Create new NpcCharacter
-            var character = new NpcCharacter(dialog.CharacterName)
-            {
-                Id = Guid.NewGuid().ToString(),
-                Description = dialog.Description
-            };
-
-            // Save to database
-            _viewModel.Database.SaveNpcCharacter(character);
-
-            // Reload characters from database to keep view model in sync
-            _viewModel.ReloadCharacters();
-
-            UpdateCharacterList();
-            _viewModel.StatusMessage = $"Character '{character.Name}' created";
-        }
-    }
-
-    private void OnEditClick(object? sender, RoutedEventArgs e)
+    private async void OnEditClick(object? sender, RoutedEventArgs e)
     {
         _isEditing = true;
         SetFormEnabled(true);
     }
 
-    private void OnSaveClick(object? sender, RoutedEventArgs e)
+    private async void OnSaveClick(object? sender, RoutedEventArgs e)
     {
         if (_currentCharacter == null || _viewModel?.Database == null) return;
 
-        // Gather form values
         var charNameTextBox = this.FindControl<TextBox>("CharNameTextBox");
         var charDescriptionTextBox = this.FindControl<TextBox>("CharDescriptionTextBox");
         var charLevelTextBox = this.FindControl<TextBox>("CharLevelTextBox");
@@ -217,7 +155,6 @@ public partial class DataWorkspace : UserControl
         var charMagicTextBox = this.FindControl<TextBox>("CharMagicTextBox");
         var charSpeedTextBox = this.FindControl<TextBox>("CharSpeedTextBox");
 
-        // Update character
         if (charNameTextBox != null && !string.IsNullOrWhiteSpace(charNameTextBox.Text))
             _currentCharacter.Name = charNameTextBox.Text;
         if (charDescriptionTextBox != null)
@@ -235,15 +172,12 @@ public partial class DataWorkspace : UserControl
         if (charSpeedTextBox != null && int.TryParse(charSpeedTextBox.Text, out int speed))
             _currentCharacter.Speed = speed;
 
-        // Save to database
         _viewModel.Database.SaveNpcCharacter(_currentCharacter);
-
-        // Reload characters from database to keep view model in sync
         _viewModel.ReloadCharacters();
+        LoadData();
 
         _isEditing = false;
         SetFormEnabled(false);
-        UpdateCharacterList();
         _viewModel.StatusMessage = $"Character '{_currentCharacter.Name}' saved";
     }
 
@@ -251,7 +185,6 @@ public partial class DataWorkspace : UserControl
     {
         if (_currentCharacter == null || _viewModel?.Database == null) return;
 
-        // Show confirmation dialog
         var dialog = new ConfirmationDialog();
         dialog.SetContent("Delete Character", $"Are you sure you want to delete character '{_currentCharacter.Name}'?");
 
@@ -263,15 +196,12 @@ public partial class DataWorkspace : UserControl
 
         if (!dialog.IsConfirmed) return;
 
-        // Delete from database
         _viewModel.Database.DeleteCharacter(_currentCharacter.Id);
-
-        // Reload characters from database to keep view model in sync
         _viewModel.ReloadCharacters();
 
         _currentCharacter = null;
-        UpdateCharacterList();
-        ClearForm();
+        LoadData();
+        ClearSelection();
         _viewModel.StatusMessage = "Character deleted";
     }
 }
