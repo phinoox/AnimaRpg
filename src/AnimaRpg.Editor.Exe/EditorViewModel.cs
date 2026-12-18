@@ -1,8 +1,10 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using System.Text.Json;
 using AnimaRpg.Editor;
 using AnimaRpg.Editor.Models;
+using AnimaRpg.Editor.UndoRedo;
 using AnimaRpg.GameSystems;
 
 namespace AnimaRpg.Editor;
@@ -18,6 +20,9 @@ public class EditorViewModel : INotifyPropertyChanged
     private string _projectName = string.Empty;
     private bool _isProjectOpen;
     private string _statusMessage = "Ready";
+    private readonly UndoRedoManager _undoRedoManager = new();
+    private UndoJournal? _undoJournal;
+    private AutoSaveManager? _autoSaveManager;
 
     // Events
     public event EventHandler? ProjectOpened;
@@ -32,6 +37,16 @@ public class EditorViewModel : INotifyPropertyChanged
     /// Central asset manager for the open project.
     /// </summary>
     public AssetManager? AssetManager => _assetManager;
+
+    /// <summary>
+    /// Undo/redo manager for editor commands.
+    /// </summary>
+    public UndoRedoManager UndoRedoManager => _undoRedoManager;
+
+    /// <summary>
+    /// Auto-save manager for debounced persistence.
+    /// </summary>
+    public AutoSaveManager? AutoSaveManager => _autoSaveManager;
 
     // Collections for data binding
     public ObservableCollection<CharacterEntry> Characters { get; } = new();
@@ -122,6 +137,24 @@ public class EditorViewModel : INotifyPropertyChanged
             _assetManager = new AssetManager(path);
             IsProjectOpen = true;
 
+            // Initialize undo journal and auto-save manager
+            var projectFolder = Path.GetDirectoryName(path) ?? string.Empty;
+            _undoJournal = new UndoJournal(projectFolder, maxEntries: 32);
+            
+            // Check for crash recovery before initializing auto-save
+            CheckForCrashRecovery();
+            
+            _autoSaveManager = new AutoSaveManager(
+                _undoRedoManager,
+                _undoJournal,
+                SaveProjectAsync,
+                delaySeconds: 5);
+
+            _autoSaveManager.AutoSaved += (s, e) =>
+            {
+                StatusMessage = "Auto-saved";
+            };
+
             // Load project name from settings
             ProjectName = _database.Settings.Name;
 
@@ -157,9 +190,197 @@ public class EditorViewModel : INotifyPropertyChanged
         }
     }
 
+    private async Task SaveProjectAsync()
+    {
+        if (!IsProjectOpen || _database == null)
+            return;
+
+        await Task.Run(() =>
+        {
+            _database.Settings.Modified = DateTime.Now;
+            _database.Save();
+        });
+    }
+
+    private void CheckForCrashRecovery()
+    {
+        if (_undoJournal == null)
+            return;
+
+        // Load journal asynchronously to check if it exists
+        Task.Run(async () =>
+        {
+            await _undoJournal.LoadAsync();
+            
+            if (_undoJournal.HasJournal && _undoJournal.LastEntryTimestamp.HasValue)
+            {
+                // Journal exists - indicate that recovery is available
+                // The actual recovery dialog will be shown by the UI layer
+                StatusMessage = $"Found unsaved changes from {_undoJournal.LastEntryTimestamp.Value:g}. Recovery available.";
+            }
+        }).Wait();
+    }
+
     public ProjectSettings? GetProjectSettings()
     {
         return _database?.Settings;
+    }
+
+    /// <summary>
+    /// Check if crash recovery is available (journal exists with entries).
+    /// </summary>
+    public bool HasCrashRecoveryAvailable => _undoJournal?.HasJournal == true && _undoJournal.LastEntryTimestamp.HasValue;
+
+    /// <summary>
+    /// Get the timestamp of the last journal entry for display in recovery dialog.
+    /// </summary>
+    public DateTime? LastRecoveryTimestamp => _undoJournal?.LastEntryTimestamp;
+
+    /// <summary>
+    /// Perform crash recovery by loading and replaying journal commands.
+    /// Returns true if recovery was attempted, false if no journal existed.
+    /// </summary>
+    public async Task<bool> PerformCrashRecoveryAsync()
+    {
+        if (_undoJournal == null || !_undoJournal.HasJournal)
+            return false;
+
+        try
+        {
+            StatusMessage = "Recovering from crash...";
+            
+            // Load journal entries
+            await _undoJournal.LoadAsync();
+            
+            // Replay each command to reconstruct state
+            foreach (var entry in _undoJournal.GetEntries())
+            {
+                try
+                {
+                    var command = DeserializeCommand(entry);
+                    if (command != null)
+                    {
+                        // Execute the command to apply the changes
+                        command.Execute();
+                    }
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"Failed to replay command {entry.CommandType}: {ex.Message}");
+                    // Continue with other commands
+                }
+            }
+            
+            // Save the recovered state
+            await SaveProjectAsync();
+            
+            // Clear the journal after successful recovery
+            _undoJournal.Clear();
+            StatusMessage = "Crash recovery complete";
+            return true;
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Crash recovery failed: {ex.Message}";
+            return false;
+        }
+    }
+
+    private EditorCommand? DeserializeCommand(JournalEntry entry)
+    {
+        // Only SpriteEditCommand is supported for now
+        if (entry.CommandType != "SpriteEditCommand" || entry.Data == null)
+            return null;
+
+        try
+        {
+            if (!entry.Data.TryGetValue("SpriteId", out var spriteIdObj) ||
+                !entry.Data.TryGetValue("Before", out var beforeObj) ||
+                !entry.Data.TryGetValue("After", out var afterObj))
+            {
+                return null;
+            }
+
+            var spriteId = Guid.Parse(spriteIdObj.ToString()!);
+            var sprite = _assetManager?.GetAssetsByType(Models.AssetType.Sprite)
+                .FirstOrDefault(s => s.Id == spriteId);
+
+            if (sprite == null)
+                return null;
+
+            // Deserialize before and after states
+            var before = DeserializeAssetEntry(beforeObj);
+            var after = DeserializeAssetEntry(afterObj);
+
+            if (before == null || after == null)
+                return null;
+
+            // Create command and set states
+            var command = new AnimaRpg.Editor.Commands.SpriteEditCommand();
+            command.SetSprite(sprite);
+            command.SetStates(before, after);
+            
+            return command;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    private Models.AssetEntry? DeserializeAssetEntry(object? obj)
+    {
+        if (obj is not JsonElement element)
+            return null;
+
+        try
+        {
+            var entry = new Models.AssetEntry
+            {
+                Id = element.GetProperty("Id").GetGuid(),
+                Name = element.GetProperty("Name").GetString() ?? "",
+                Format = (Models.SpriteFormat)element.GetProperty("Format").GetInt32(),
+                Width = element.GetProperty("Width").GetInt32(),
+                Height = element.GetProperty("Height").GetInt32()
+            };
+
+            // Optional properties
+            if (element.TryGetProperty("FolderId", out var folderId))
+                entry.FolderId = folderId.GetGuid();
+            
+            if (element.TryGetProperty("FrameWidth", out var fw))
+                entry.FrameWidth = fw.GetInt32();
+            
+            if (element.TryGetProperty("FrameHeight", out var fh))
+                entry.FrameHeight = fh.GetInt32();
+            
+            if (element.TryGetProperty("FrameCount", out var fc))
+                entry.FrameCount = fc.GetInt32();
+            
+            if (element.TryGetProperty("Layout", out var layout))
+                entry.Layout = (Models.SpriteSheetLayout)layout.GetInt32();
+            
+            if (element.TryGetProperty("Columns", out var cols))
+                entry.Columns = cols.GetInt32();
+            
+            if (element.TryGetProperty("Rows", out var rows))
+                entry.Rows = rows.GetInt32();
+
+            return entry;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Discard crash recovery journal (user chose not to recover).
+    /// </summary>
+    public void DiscardCrashRecovery()
+    {
+        _undoJournal?.Clear();
+        StatusMessage = "Crash recovery discarded";
     }
 
     public void UpdateProjectSettings(string name, string description, string author)

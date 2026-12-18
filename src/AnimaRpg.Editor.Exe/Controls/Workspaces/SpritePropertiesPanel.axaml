@@ -14,7 +14,13 @@
             <TextBlock Text="Folder" Foreground="#CCCCCC" FontSize="12" Margin="0,10,0,0" />
             <ComboBox ItemsSource="{Binding FolderTabs}"
                       SelectedItem="{Binding SelectedFolder}"
-                      IsEnabled="{Binding IsEditingEnabled}" />
+                      IsEnabled="{Binding IsEditingEnabled}">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate DataType="vm:FolderTab">
+                        <TextBlock Text="{Binding Name}" />
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
 
             <TextBlock Text="Type" Foreground="#CCCCCC" FontSize="12" Margin="0,10,0,0" />
             <ComboBox SelectedIndex="{Binding SpriteTypeIndex}" IsEnabled="{Binding IsEditingEnabled}">

@@ -4,6 +4,7 @@ using Avalonia.Markup.Xaml;
 using Avalonia.Platform.Storage;
 using System;
 using System.Linq;
+using System.Threading.Tasks;
 using AnimaRpg.Editor.Controls;
 using AnimaRpg.Editor.Controls.Workspaces;
 
@@ -124,15 +125,52 @@ public partial class MainWindow : Window
         if (folder != null)
         {
             _viewModel.OpenProject(folder.Path.LocalPath);
+            
+            // Check for crash recovery after opening
+            await CheckAndOfferCrashRecovery();
+            
             UpdateTitle();
             RecentProjects.AddRecentProject(folder.Path.LocalPath);
             LoadRecentProjects();
         }
     }
 
+    private async Task CheckAndOfferCrashRecovery()
+    {
+        if (!_viewModel.HasCrashRecoveryAvailable)
+            return;
+
+        var timestamp = _viewModel.LastRecoveryTimestamp;
+        var dialog = new Controls.Dialogs.CrashRecoveryDialog(timestamp);
+        var result = await dialog.ShowDialog<bool>(this);
+
+        if (result)
+        {
+            // User chose to recover
+            await _viewModel.PerformCrashRecoveryAsync();
+        }
+        else
+        {
+            // User chose to discard
+            _viewModel.DiscardCrashRecovery();
+        }
+    }
+
     private void OnMenuSaveProject(object? sender, RoutedEventArgs e)
     {
         _viewModel.SaveProject();
+    }
+
+    private void OnMenuUndo(object? sender, RoutedEventArgs e)
+    {
+        _viewModel.UndoRedoManager.Undo();
+        _viewModel.StatusMessage = "Undid last action";
+    }
+
+    private void OnMenuRedo(object? sender, RoutedEventArgs e)
+    {
+        _viewModel.UndoRedoManager.Redo();
+        _viewModel.StatusMessage = "Redid action";
     }
 
     private void OnMenuExportGame(object? sender, RoutedEventArgs e)

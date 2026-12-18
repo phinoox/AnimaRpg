@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using AnimaRpg.Editor.Models;
+using AnimaRpg.Editor.UndoRedo;
 
 namespace AnimaRpg.Editor.Controls.Workspaces;
 
@@ -27,6 +28,11 @@ public partial class SpriteWorkspaceViewModel : ObservableObject
 
     [ObservableProperty]
     private SpriteAnimation? selectedAnimation;
+
+    /// <summary>
+    /// Reference to the undo/redo manager, set by the workspace.
+    /// </summary>
+    public UndoRedoManager? UndoRedoManager { get; set; }
 
     private List<AssetEntry> _allSprites = new();
 
@@ -114,7 +120,7 @@ public partial class SpriteWorkspaceViewModel : ObservableObject
     private int animationLoopTypeIndex = 1;
 
     [ObservableProperty]
-    private bool isEditingEnabled;
+    private bool isEditingEnabled = true;
 
     [ObservableProperty]
     private string viewMode = "Full";
@@ -239,7 +245,6 @@ public partial class SpriteWorkspaceViewModel : ObservableObject
             }
         }
 
-        IsEditingEnabled = false;
         StatusMessage = $"Saved sprite '{SelectedSprite.Name}'";
     }
 

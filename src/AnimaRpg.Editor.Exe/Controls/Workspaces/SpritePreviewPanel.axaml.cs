@@ -1,13 +1,10 @@
-using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Markup.Xaml;
 
 namespace AnimaRpg.Editor.Controls.Workspaces;
 
-public partial class SpritePreviewPanel : UserControl
+public partial class SpritePreviewPanel : WorkspacePanel<SpriteWorkspace>
 {
-    public SpriteWorkspace? ParentWorkspace { get; set; }
-
     public SpritePreviewPanel()
     {
         InitializeComponent();

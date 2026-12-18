@@ -4,10 +4,8 @@ using Avalonia.Markup.Xaml;
 
 namespace AnimaRpg.Editor.Controls.Workspaces;
 
-public partial class SpriteListPanel : UserControl
+public partial class SpriteListPanel : WorkspacePanel<SpriteWorkspace>
 {
-    public SpriteWorkspace? ParentWorkspace { get; set; }
-
     public SpriteListPanel()
     {
         InitializeComponent();

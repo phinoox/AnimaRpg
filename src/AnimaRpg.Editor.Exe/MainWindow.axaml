@@ -28,8 +28,8 @@
                 <MenuItem Header="E_xit" Click="OnMenuExit" InputGesture="Alt+F4" />
             </MenuItem>
             <MenuItem Header="_Edit">
-                <MenuItem Header="_Undo" InputGesture="Ctrl+Z" />
-                <MenuItem Header="_Redo" InputGesture="Ctrl+Y" />
+                <MenuItem Header="_Undo" InputGesture="Ctrl+Z" Click="OnMenuUndo" />
+                <MenuItem Header="_Redo" InputGesture="Ctrl+Y" Click="OnMenuRedo" />
                 <Separator />
                 <MenuItem Header="Cu_t" InputGesture="Ctrl+X" />
                 <MenuItem Header="_Copy" InputGesture="Ctrl+C" />

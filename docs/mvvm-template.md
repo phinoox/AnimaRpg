@@ -23,7 +23,7 @@ public partial class MyWorkspaceViewModel : ObservableObject
     private string itemName = string.Empty;
 
     [ObservableProperty]
-    private bool isEditingEnabled;
+    private bool isEditingEnabled = true;
 
     [ObservableProperty]
     private string statusMessage = "Ready";
@@ -64,7 +64,6 @@ public partial class MyWorkspaceViewModel : ObservableObject
         if (SelectedItem == null) return;
 
         SelectedItem.Name = ItemName;
-        IsEditingEnabled = false;
         StatusMessage = $"Saved '{SelectedItem.Name}'";
     }
 
