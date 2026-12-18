@@ -21,6 +21,10 @@ public partial class SpriteWorkspace : UserControl
         InitializeComponent();
         _importService = new AssetImportService();
         DataContext = _vm;
+        
+        // Subscribe to events to trigger re-render
+        _vm.ViewModeChanged += (s, e) => RenderPreview();
+        _vm.AnimationChanged += (s, e) => RenderPreview();
     }
 
     public void SetViewModel(EditorViewModel viewModel)
@@ -68,9 +72,23 @@ public partial class SpriteWorkspace : UserControl
     }
 
     // View mode handling
-    private void OnViewModeFullClick(object? sender, RoutedEventArgs e) => _vm.ViewMode = "Full";
-    private void OnViewModeFrameClick(object? sender, RoutedEventArgs e) => _vm.ViewMode = "Frame";
-    private void OnViewModeAnimationClick(object? sender, RoutedEventArgs e) => _vm.ViewMode = "Animation";
+    private void OnViewModeFullClick(object? sender, RoutedEventArgs e) 
+    { 
+        _vm.ViewMode = "Full";
+        RenderPreview();
+    }
+    
+    private void OnViewModeFrameClick(object? sender, RoutedEventArgs e) 
+    { 
+        _vm.ViewMode = "Frame";
+        RenderPreview();
+    }
+    
+    private void OnViewModeAnimationClick(object? sender, RoutedEventArgs e) 
+    { 
+        _vm.ViewMode = "Animation";
+        RenderPreview();
+    }
 
     // Import handlers
     private async void OnImportClick(object? sender, RoutedEventArgs e)
@@ -244,7 +262,7 @@ public partial class SpriteWorkspace : UserControl
 
                 if (_vm.ViewMode == "Animation" && _vm.SelectedAnimation != null)
                 {
-                    DrawAnimationHighlight(canvas, offsetX, offsetY, _vm.SelectedSprite, _vm.SelectedAnimation, scale);
+                    DrawAnimationHighlight(canvas, offsetX, offsetY, _vm.SelectedSprite, _vm.AnimationStartFrame, _vm.AnimationFrameCount, scale);
                 }
             }
 
@@ -291,7 +309,7 @@ public partial class SpriteWorkspace : UserControl
         }
     }
 
-    private void DrawAnimationHighlight(Canvas canvas, double ox, double oy, AssetEntry sprite, SpriteAnimation anim, double scale)
+    private void DrawAnimationHighlight(Canvas canvas, double ox, double oy, AssetEntry sprite, int startIndex, int frameCount, double scale)
     {
         if (!sprite.FrameWidth.HasValue || !sprite.FrameHeight.HasValue) return;
 
@@ -301,9 +319,9 @@ public partial class SpriteWorkspace : UserControl
         int columns = sprite.Layout == SpriteSheetLayout.Grid ? (sprite.Columns ?? 4) :
                       sprite.Layout == SpriteSheetLayout.Horizontal ? (int)(sprite.Width / sprite.FrameWidth) : 1;
 
-        for (int i = 0; i < anim.FrameCount; i++)
+        for (int i = 0; i < frameCount; i++)
         {
-            int frameIndex = anim.StartIndex + i;
+            int frameIndex = startIndex + i;
             int col = frameIndex % columns;
             int row = frameIndex / columns;
 

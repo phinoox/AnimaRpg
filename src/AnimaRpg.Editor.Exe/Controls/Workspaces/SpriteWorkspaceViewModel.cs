@@ -119,6 +119,14 @@ public partial class SpriteWorkspaceViewModel : ObservableObject
     [ObservableProperty]
     private string viewMode = "Full";
 
+    public event EventHandler? ViewModeChanged;
+    public event EventHandler? AnimationChanged;
+
+    partial void OnViewModeChanged(string value)
+    {
+        ViewModeChanged?.Invoke(this, EventArgs.Empty);
+    }
+
     [ObservableProperty]
     private string statusMessage = "Ready";
 
@@ -161,12 +169,27 @@ public partial class SpriteWorkspaceViewModel : ObservableObject
     {
         if (value != null)
         {
+            
             AnimationName = value.Name;
             AnimationStartFrame = value.StartIndex;
             AnimationFrameCount = value.FrameCount;
             AnimationDuration = value.Duration;
             AnimationLoopTypeIndex = (int)value.LoopType;
         }
+        
+        AnimationChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    partial void OnAnimationStartFrameChanged(int value)
+    {
+       AnimationChanged?.Invoke(this, EventArgs.Empty);
+       SaveAnimation();
+    }
+
+    partial void OnAnimationFrameCountChanged(int value)
+    {
+        AnimationChanged?.Invoke(this, EventArgs.Empty);
+        SaveAnimation();
     }
 
     private void ClearSpriteProperties()

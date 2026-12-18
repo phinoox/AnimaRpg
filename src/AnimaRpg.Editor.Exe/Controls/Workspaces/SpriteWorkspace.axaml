@@ -8,9 +8,10 @@
     <UserControl.Resources>
         <vm:StringToBoolConverter x:Key="StringToBoolConverter" />
         <vm:IntToBoolConverter x:Key="IntToBoolConverter" />
+        <vm:StringToIntConverter x:Key="StringToIntConverter" />
     </UserControl.Resources>
 
-    <Grid ColumnDefinitions="320,*,300">
+    <Grid ColumnDefinitions="340,*,340">
         <!-- Left Panel: Sprite List with Folder Tabs -->
         <Border Grid.Column="0" Background="#2D2D30" Padding="10">
             <Grid ColumnDefinitions="80,*">
@@ -60,9 +61,9 @@
                 <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
                     <TextBlock DockPanel.Dock="Left" Text="Sprite Preview" FontWeight="Bold" Foreground="White" VerticalAlignment="Center" />
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="5" HorizontalAlignment="Right">
-                        <RadioButton Content="Full" IsChecked="{Binding ViewMode, Converter={StaticResource StringToBoolConverter}, ConverterParameter=Full}" />
-                        <RadioButton Content="Frame" IsChecked="{Binding ViewMode, Converter={StaticResource StringToBoolConverter}, ConverterParameter=Frame}" />
-                        <RadioButton Content="Animation" IsChecked="{Binding ViewMode, Converter={StaticResource StringToBoolConverter}, ConverterParameter=Animation}" />
+                        <RadioButton Content="Full" IsChecked="{Binding ViewMode, Converter={StaticResource StringToBoolConverter}, ConverterParameter=Full, Mode=OneWayToSource}" />
+                        <RadioButton Content="Frame" IsChecked="{Binding ViewMode, Converter={StaticResource StringToBoolConverter}, ConverterParameter=Frame, Mode=OneWayToSource}" />
+                        <RadioButton Content="Animation" IsChecked="{Binding ViewMode, Converter={StaticResource StringToBoolConverter}, ConverterParameter=Animation, Mode=OneWayToSource}" />
                     </StackPanel>
                 </DockPanel>
                 <Border Background="#2D2D30" CornerRadius="4">
@@ -205,11 +206,11 @@
                                 <Grid ColumnDefinitions="*,*">
                                     <StackPanel Grid.Column="0" Spacing="5">
                                         <TextBlock Text="Start Frame" Foreground="#CCCCCC" FontSize="12" />
-                                        <TextBox Text="{Binding AnimationStartFrame}" />
+                                        <TextBox Text="{Binding AnimationStartFrame, Converter={StaticResource StringToIntConverter}, Mode=TwoWay}" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="1" Spacing="5" Margin="10,0,0,0">
                                         <TextBlock Text="Frame Count" Foreground="#CCCCCC" FontSize="12" />
-                                        <TextBox Text="{Binding AnimationFrameCount}" />
+                                        <TextBox Text="{Binding AnimationFrameCount, Converter={StaticResource StringToIntConverter}, Mode=TwoWay}" />
                                     </StackPanel>
                                 </Grid>
 
