@@ -1,0 +1,62 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AnimaRpg.Editor.Controls.Workspaces"
+             xmlns:models="using:AnimaRpg.Editor.Models"
+             x:Class="AnimaRpg.Editor.Controls.Workspaces.AnimationPanel"
+             x:DataType="vm:SpriteWorkspaceViewModel">
+
+    <ScrollViewer>
+        <StackPanel Spacing="10">
+            <DockPanel Margin="0,0,0,10">
+                <TextBlock DockPanel.Dock="Left" Text="Animations" FontWeight="Bold" Foreground="#CCCCCC" FontSize="12" VerticalAlignment="Center" />
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="5" HorizontalAlignment="Right">
+                    <Button Content="+" Command="{Binding AddAnimationCommand}" Padding="8,4" FontSize="14" ToolTip.Tip="Add animation" />
+                    <Button Content="−" Command="{Binding RemoveAnimationCommand}" Padding="8,4" FontSize="14" ToolTip.Tip="Remove selected animation" />
+                </StackPanel>
+            </DockPanel>
+
+            <ListBox ItemsSource="{Binding Animations}"
+                     SelectedItem="{Binding SelectedAnimation}"
+                     Background="#1E1E1E" Foreground="White" MinHeight="150">
+                <ListBox.ItemTemplate>
+                    <DataTemplate DataType="models:SpriteAnimation">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding FrameCount, StringFormat='({0} frames)'}" Foreground="Gray" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <Separator Margin="0,10" />
+
+            <TextBlock Text="Animation Properties" FontWeight="Bold" Foreground="#CCCCCC" FontSize="12" />
+
+            <TextBlock Text="Name" Foreground="#CCCCCC" FontSize="12" />
+            <TextBox Text="{Binding AnimationName}" />
+
+            <Grid ColumnDefinitions="*,*">
+                <StackPanel Grid.Column="0" Spacing="5">
+                    <TextBlock Text="Start Frame" Foreground="#CCCCCC" FontSize="12" />
+                    <TextBox Text="{Binding AnimationStartFrame, Converter={StaticResource StringToIntConverter}, Mode=TwoWay}" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Spacing="5" Margin="10,0,0,0">
+                    <TextBlock Text="Frame Count" Foreground="#CCCCCC" FontSize="12" />
+                    <TextBox Text="{Binding AnimationFrameCount, Converter={StaticResource StringToIntConverter}, Mode=TwoWay}" />
+                </StackPanel>
+            </Grid>
+
+            <TextBlock Text="Duration (seconds)" Foreground="#CCCCCC" FontSize="12" />
+            <TextBox Text="{Binding AnimationDuration}" />
+
+            <TextBlock Text="Loop Type" Foreground="#CCCCCC" FontSize="12" Margin="0,5,0,0" />
+            <ComboBox SelectedIndex="{Binding AnimationLoopTypeIndex}">
+                <ComboBoxItem Content="None" />
+                <ComboBoxItem Content="Loop" />
+                <ComboBoxItem Content="PingPong" />
+            </ComboBox>
+
+            <Button Content="Save Animation" Command="{Binding SaveAnimationCommand}" Margin="0,10,0,0" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

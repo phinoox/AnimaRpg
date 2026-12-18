@@ -21,10 +21,17 @@ public partial class SpriteWorkspace : UserControl
         InitializeComponent();
         _importService = new AssetImportService();
         DataContext = _vm;
-        
-        // Subscribe to events to trigger re-render
+
+        // Subscribe to ViewModel events to trigger re-render
         _vm.ViewModeChanged += (s, e) => RenderPreview();
         _vm.AnimationChanged += (s, e) => RenderPreview();
+
+        // Wire up panel references so they can call back to us
+        var listPanel = this.FindControl<SpriteListPanel>("SpriteListPanel");
+        listPanel!.ParentWorkspace = this;
+
+        var previewPanel = this.FindControl<SpritePreviewPanel>("SpritePreviewPanel");
+        previewPanel!.ParentWorkspace = this;
     }
 
     public void SetViewModel(EditorViewModel viewModel)
@@ -91,7 +98,7 @@ public partial class SpriteWorkspace : UserControl
     }
 
     // Import handlers
-    private async void OnImportClick(object? sender, RoutedEventArgs e)
+    public async void OnImportClick(object? sender, RoutedEventArgs e)
     {
         if (_viewModel?.AssetManager == null || _importService == null) return;
 
@@ -154,14 +161,14 @@ public partial class SpriteWorkspace : UserControl
     }
 
     // Drag-drop handlers
-    private void OnCanvasDragOver(object? sender, DragEventArgs e)
+    public void OnCanvasDragOver(object? sender, DragEventArgs e)
     {
         e.DragEffects = e.DataTransfer.Contains(DataFormat.File)
             ? DragDropEffects.Copy
             : DragDropEffects.None;
     }
 
-    private async void OnCanvasDrop(object? sender, DragEventArgs e)
+    public async void OnCanvasDrop(object? sender, DragEventArgs e)
     {
         if (_viewModel?.AssetManager == null || _importService == null) return;
 
@@ -208,7 +215,7 @@ public partial class SpriteWorkspace : UserControl
     }
 
     // Preview rendering
-    private void OnSpriteSelectionChanged(object? sender, SelectionChangedEventArgs e)
+    public void OnSpriteSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
         if (_vm.SelectedSprite == null) return;
         RenderPreview();
@@ -218,7 +225,11 @@ public partial class SpriteWorkspace : UserControl
     {
         if (_viewModel?.AssetManager == null || _vm.SelectedSprite == null) return;
 
-        var canvas = this.FindControl<Canvas>("SpriteCanvas");
+        // Find canvas in the preview panel
+        var previewPanel = this.FindControl<SpritePreviewPanel>("SpritePreviewPanel");
+        if (previewPanel == null) return;
+        
+        var canvas = previewPanel.FindControl<Canvas>("SpriteCanvas");
         if (canvas == null) return;
 
         canvas.Children.Clear();

@@ -1,0 +1,25 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AnimaRpg.Editor.Controls.Workspaces"
+             x:Class="AnimaRpg.Editor.Controls.Workspaces.SpritePreviewPanel"
+             x:DataType="vm:SpriteWorkspaceViewModel">
+
+    <DockPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+            <TextBlock DockPanel.Dock="Left" Text="Sprite Preview" FontWeight="Bold" Foreground="White" VerticalAlignment="Center" />
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="5" HorizontalAlignment="Right">
+                <RadioButton Content="Full" IsChecked="{Binding ViewMode, Converter={StaticResource StringToBoolConverter}, ConverterParameter=Full, Mode=OneWayToSource}" />
+                <RadioButton Content="Frame" IsChecked="{Binding ViewMode, Converter={StaticResource StringToBoolConverter}, ConverterParameter=Frame, Mode=OneWayToSource}" />
+                <RadioButton Content="Animation" IsChecked="{Binding ViewMode, Converter={StaticResource StringToBoolConverter}, ConverterParameter=Animation, Mode=OneWayToSource}" />
+            </StackPanel>
+        </DockPanel>
+        <Border Background="#2D2D30" CornerRadius="4">
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                <Canvas x:Name="SpriteCanvas" Background="#3E3E42" Width="512" Height="512"
+                        DragDrop.AllowDrop="True"
+                        DragDrop.DragOver="OnCanvasDragOver"
+                        DragDrop.Drop="OnCanvasDrop" />
+            </ScrollViewer>
+        </Border>
+    </DockPanel>
+</UserControl>

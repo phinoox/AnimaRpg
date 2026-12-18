@@ -1,0 +1,85 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AnimaRpg.Editor.Controls.Workspaces"
+             x:Class="AnimaRpg.Editor.Controls.Workspaces.SpritePropertiesPanel"
+             x:DataType="vm:SpriteWorkspaceViewModel">
+
+    <ScrollViewer>
+        <StackPanel Spacing="10">
+            <TextBlock Text="Sprite Info" FontWeight="Bold" Foreground="#CCCCCC" FontSize="12" />
+
+            <TextBlock Text="Name" Foreground="#CCCCCC" FontSize="12" />
+            <TextBox Text="{Binding SpriteName}" IsEnabled="{Binding IsEditingEnabled}" />
+
+            <TextBlock Text="Folder" Foreground="#CCCCCC" FontSize="12" Margin="0,10,0,0" />
+            <ComboBox ItemsSource="{Binding FolderTabs}"
+                      SelectedItem="{Binding SelectedFolder}"
+                      IsEnabled="{Binding IsEditingEnabled}" />
+
+            <TextBlock Text="Type" Foreground="#CCCCCC" FontSize="12" Margin="0,10,0,0" />
+            <ComboBox SelectedIndex="{Binding SpriteTypeIndex}" IsEnabled="{Binding IsEditingEnabled}">
+                <ComboBoxItem Content="Single Image" />
+                <ComboBoxItem Content="Sprite Sheet" />
+                <ComboBoxItem Content="Sprite Atlas" />
+            </ComboBox>
+
+            <Separator Margin="0,10" />
+
+            <TextBlock Text="Dimensions" FontWeight="Bold" Foreground="#CCCCCC" FontSize="12" />
+
+            <Grid ColumnDefinitions="*,*">
+                <StackPanel Grid.Column="0" Spacing="5">
+                    <TextBlock Text="Width" Foreground="#CCCCCC" FontSize="12" />
+                    <TextBox Text="{Binding SpriteWidth}" IsEnabled="{Binding IsEditingEnabled}" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Spacing="5" Margin="10,0,0,0">
+                    <TextBlock Text="Height" Foreground="#CCCCCC" FontSize="12" />
+                    <TextBox Text="{Binding SpriteHeight}" IsEnabled="{Binding IsEditingEnabled}" />
+                </StackPanel>
+            </Grid>
+
+            <!-- Sprite Sheet specific fields -->
+            <StackPanel Spacing="10" Margin="0,10,0,0" IsVisible="{Binding IsSpriteSheetSelected}">
+                <Separator />
+                <TextBlock Text="Sprite Sheet Settings" FontWeight="Bold" Foreground="#CCCCCC" FontSize="12" />
+
+                <TextBlock Text="Frame Size" Foreground="#CCCCCC" FontSize="12" />
+                <Grid ColumnDefinitions="*,*,*">
+                    <StackPanel Grid.Column="0" Spacing="5">
+                        <TextBlock Text="Frame Width" Foreground="#888888" FontSize="11" />
+                        <TextBox Text="{Binding FrameWidth}" IsEnabled="{Binding IsEditingEnabled}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="5" Margin="5,0,0,0">
+                        <TextBlock Text="Frame Height" Foreground="#888888" FontSize="11" />
+                        <TextBox Text="{Binding FrameHeight}" IsEnabled="{Binding IsEditingEnabled}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Spacing="5" Margin="5,0,0,0">
+                        <TextBlock Text="Frame Count" Foreground="#888888" FontSize="11" />
+                        <TextBox Text="{Binding FrameCount}" IsEnabled="{Binding IsEditingEnabled}" />
+                    </StackPanel>
+                </Grid>
+
+                <TextBlock Text="Layout" Foreground="#CCCCCC" FontSize="12" Margin="0,5,0,0" />
+                <ComboBox SelectedIndex="{Binding SheetLayoutIndex}" IsEnabled="{Binding IsEditingEnabled}">
+                    <ComboBoxItem Content="Horizontal" />
+                    <ComboBoxItem Content="Vertical" />
+                    <ComboBoxItem Content="Grid" />
+                </ComboBox>
+
+                <!-- Grid layout fields -->
+                <StackPanel Spacing="5" IsVisible="{Binding SheetLayoutIndex, Converter={StaticResource IntToBoolConverter}, ConverterParameter=2}">
+                    <Grid ColumnDefinitions="*,*">
+                        <StackPanel Grid.Column="0" Spacing="5">
+                            <TextBlock Text="Columns" Foreground="#888888" FontSize="11" />
+                            <TextBox Text="{Binding Columns}" IsEnabled="{Binding IsEditingEnabled}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="5" Margin="10,0,0,0">
+                            <TextBlock Text="Rows" Foreground="#888888" FontSize="11" />
+                            <TextBox Text="{Binding Rows}" IsEnabled="{Binding IsEditingEnabled}" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

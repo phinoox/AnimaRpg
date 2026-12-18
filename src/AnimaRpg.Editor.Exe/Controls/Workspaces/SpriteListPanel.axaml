@@ -1,0 +1,47 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AnimaRpg.Editor.Controls.Workspaces"
+             xmlns:models="using:AnimaRpg.Editor.Models"
+             x:Class="AnimaRpg.Editor.Controls.Workspaces.SpriteListPanel"
+             x:DataType="vm:SpriteWorkspaceViewModel">
+
+    <Grid ColumnDefinitions="80,*">
+        <!-- Vertical Folder Tabs -->
+        <Border Grid.Column="0" Background="#252526" CornerRadius="4" Margin="0,0,10,0">
+            <DockPanel LastChildFill="True">
+                <Button DockPanel.Dock="Bottom" Content="+ Folder" Padding="4" FontSize="11" Margin="5,10,5,5" />
+                <ListBox ItemsSource="{Binding FolderTabs}"
+                         SelectedItem="{Binding SelectedFolderTab}"
+                         Background="Transparent" BorderThickness="0" Padding="5">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate DataType="vm:FolderTab">
+                            <TextBlock Text="{Binding Name}" />
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Border>
+
+        <!-- Sprite List -->
+        <DockPanel Grid.Column="1">
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="0,0,0,10">
+                <TextBlock Text="{Binding SelectedFolderTab.Name, StringFormat='{}{0} Sprites'}"
+                           FontWeight="Bold" Foreground="White" VerticalAlignment="Center" />
+                <Button Content="+" Click="OnImportClick" Padding="8,4" FontWeight="Bold" ToolTip.Tip="Import new sprite" />
+            </StackPanel>
+            <ListBox ItemsSource="{Binding Sprites}"
+                     SelectedItem="{Binding SelectedSprite}"
+                     SelectionChanged="OnSpriteSelectionChanged"
+                     Background="#1E1E1E" Foreground="White">
+                <ListBox.ItemTemplate>
+                    <DataTemplate DataType="models:AssetEntry">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <TextBlock Text="🎨" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+    </Grid>
+</UserControl>

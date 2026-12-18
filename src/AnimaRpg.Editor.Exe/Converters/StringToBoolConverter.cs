@@ -1,7 +1,7 @@
 using System.Globalization;
 using Avalonia.Data.Converters;
 
-namespace AnimaRpg.Editor.Controls.Workspaces;
+namespace AnimaRpg.Editor.Converters;
 
 /// <summary>
 /// Converts a string value to bool by comparing with a parameter.

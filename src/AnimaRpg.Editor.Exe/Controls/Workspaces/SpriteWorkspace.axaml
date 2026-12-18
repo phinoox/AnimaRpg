@@ -1,80 +1,19 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:models="using:AnimaRpg.Editor.Models"
              xmlns:vm="using:AnimaRpg.Editor.Controls.Workspaces"
+             xmlns:local="using:AnimaRpg.Editor.Controls.Workspaces"
              x:Class="AnimaRpg.Editor.Controls.Workspaces.SpriteWorkspace"
              x:DataType="vm:SpriteWorkspaceViewModel">
-
-    <UserControl.Resources>
-        <vm:StringToBoolConverter x:Key="StringToBoolConverter" />
-        <vm:IntToBoolConverter x:Key="IntToBoolConverter" />
-        <vm:StringToIntConverter x:Key="StringToIntConverter" />
-    </UserControl.Resources>
 
     <Grid ColumnDefinitions="340,*,340">
         <!-- Left Panel: Sprite List with Folder Tabs -->
         <Border Grid.Column="0" Background="#2D2D30" Padding="10">
-            <Grid ColumnDefinitions="80,*">
-                <!-- Vertical Folder Tabs -->
-                <Border Grid.Column="0" Background="#252526" CornerRadius="4" Margin="0,0,10,0">
-                    <DockPanel LastChildFill="True">
-                        <Button DockPanel.Dock="Bottom" Content="+ Folder" Padding="4" FontSize="11" Margin="5,10,5,5" />
-                        <ListBox ItemsSource="{Binding FolderTabs}" 
-                                 SelectedItem="{Binding SelectedFolderTab}"
-                                 Background="Transparent" BorderThickness="0" Padding="5">
-                            <ListBox.ItemTemplate>
-                                <DataTemplate DataType="vm:FolderTab">
-                                    <TextBlock Text="{Binding Name}" />
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
-                    </DockPanel>
-                </Border>
-
-                <!-- Sprite List -->
-                <DockPanel Grid.Column="1">
-                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="0,0,0,10">
-                        <TextBlock Text="{Binding SelectedFolderTab.Name, StringFormat='{}{0} Sprites'}" 
-                                   FontWeight="Bold" Foreground="White" VerticalAlignment="Center" />
-                        <Button Content="+" Click="OnImportClick" Padding="8,4" FontWeight="Bold" ToolTip.Tip="Import new sprite" />
-                    </StackPanel>
-                    <ListBox ItemsSource="{Binding Sprites}" 
-                             SelectedItem="{Binding SelectedSprite}"
-                             SelectionChanged="OnSpriteSelectionChanged"
-                             Background="#1E1E1E" Foreground="White">
-                        <ListBox.ItemTemplate>
-                            <DataTemplate DataType="models:AssetEntry">
-                                <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <TextBlock Text="🎨" VerticalAlignment="Center" />
-                                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
-                                </StackPanel>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
-                </DockPanel>
-            </Grid>
+            <local:SpriteListPanel x:Name="SpriteListPanel" />
         </Border>
 
         <!-- Center: Sprite Preview Canvas -->
         <Border Grid.Column="1" Background="#1E1E1E" Padding="10">
-            <DockPanel>
-                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
-                    <TextBlock DockPanel.Dock="Left" Text="Sprite Preview" FontWeight="Bold" Foreground="White" VerticalAlignment="Center" />
-                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="5" HorizontalAlignment="Right">
-                        <RadioButton Content="Full" IsChecked="{Binding ViewMode, Converter={StaticResource StringToBoolConverter}, ConverterParameter=Full, Mode=OneWayToSource}" />
-                        <RadioButton Content="Frame" IsChecked="{Binding ViewMode, Converter={StaticResource StringToBoolConverter}, ConverterParameter=Frame, Mode=OneWayToSource}" />
-                        <RadioButton Content="Animation" IsChecked="{Binding ViewMode, Converter={StaticResource StringToBoolConverter}, ConverterParameter=Animation, Mode=OneWayToSource}" />
-                    </StackPanel>
-                </DockPanel>
-                <Border Background="#2D2D30" CornerRadius="4">
-                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
-                        <Canvas x:Name="SpriteCanvas" Background="#3E3E42" Width="512" Height="512" 
-                                DragDrop.AllowDrop="True"
-                                DragDrop.DragOver="OnCanvasDragOver"
-                                DragDrop.Drop="OnCanvasDrop" />
-                    </ScrollViewer>
-                </Border>
-            </DockPanel>
+            <local:SpritePreviewPanel x:Name="SpritePreviewPanel" />
         </Border>
 
         <!-- Right Panel: Sprite Properties & Tools -->
@@ -91,142 +30,12 @@
                 <TabControl Background="Transparent" BorderThickness="0">
                     <!-- Properties Tab -->
                     <TabItem Header="Properties" FontSize="11">
-                        <ScrollViewer>
-                            <StackPanel Spacing="10">
-                                <TextBlock Text="Sprite Info" FontWeight="Bold" Foreground="#CCCCCC" FontSize="12" />
-
-                                <TextBlock Text="Name" Foreground="#CCCCCC" FontSize="12" />
-                                <TextBox Text="{Binding SpriteName}" IsEnabled="{Binding IsEditingEnabled}" />
-
-                                <TextBlock Text="Folder" Foreground="#CCCCCC" FontSize="12" Margin="0,10,0,0" />
-                                <ComboBox ItemsSource="{Binding FolderTabs}" 
-                                          SelectedItem="{Binding SelectedFolder}"
-                                          IsEnabled="{Binding IsEditingEnabled}" />
-
-                                <TextBlock Text="Type" Foreground="#CCCCCC" FontSize="12" Margin="0,10,0,0" />
-                                <ComboBox SelectedIndex="{Binding SpriteTypeIndex}" IsEnabled="{Binding IsEditingEnabled}">
-                                    <ComboBoxItem Content="Single Image" />
-                                    <ComboBoxItem Content="Sprite Sheet" />
-                                    <ComboBoxItem Content="Sprite Atlas" />
-                                </ComboBox>
-
-                                <Separator Margin="0,10" />
-
-                                <TextBlock Text="Dimensions" FontWeight="Bold" Foreground="#CCCCCC" FontSize="12" />
-
-                                <Grid ColumnDefinitions="*,*">
-                                    <StackPanel Grid.Column="0" Spacing="5">
-                                        <TextBlock Text="Width" Foreground="#CCCCCC" FontSize="12" />
-                                        <TextBox Text="{Binding SpriteWidth}" IsEnabled="{Binding IsEditingEnabled}" />
-                                    </StackPanel>
-                                    <StackPanel Grid.Column="1" Spacing="5" Margin="10,0,0,0">
-                                        <TextBlock Text="Height" Foreground="#CCCCCC" FontSize="12" />
-                                        <TextBox Text="{Binding SpriteHeight}" IsEnabled="{Binding IsEditingEnabled}" />
-                                    </StackPanel>
-                                </Grid>
-
-                                <!-- Sprite Sheet specific fields -->
-                                <StackPanel Spacing="10" Margin="0,10,0,0" IsVisible="{Binding IsSpriteSheetSelected}">
-                                    <Separator />
-                                    <TextBlock Text="Sprite Sheet Settings" FontWeight="Bold" Foreground="#CCCCCC" FontSize="12" />
-
-                                    <TextBlock Text="Frame Size" Foreground="#CCCCCC" FontSize="12" />
-                                    <Grid ColumnDefinitions="*,*,*">
-                                        <StackPanel Grid.Column="0" Spacing="5">
-                                            <TextBlock Text="Frame Width" Foreground="#888888" FontSize="11" />
-                                            <TextBox Text="{Binding FrameWidth}" IsEnabled="{Binding IsEditingEnabled}" />
-                                        </StackPanel>
-                                        <StackPanel Grid.Column="1" Spacing="5" Margin="5,0,0,0">
-                                            <TextBlock Text="Frame Height" Foreground="#888888" FontSize="11" />
-                                            <TextBox Text="{Binding FrameHeight}" IsEnabled="{Binding IsEditingEnabled}" />
-                                        </StackPanel>
-                                        <StackPanel Grid.Column="2" Spacing="5" Margin="5,0,0,0">
-                                            <TextBlock Text="Frame Count" Foreground="#888888" FontSize="11" />
-                                            <TextBox Text="{Binding FrameCount}" IsEnabled="{Binding IsEditingEnabled}" />
-                                        </StackPanel>
-                                    </Grid>
-
-                                    <TextBlock Text="Layout" Foreground="#CCCCCC" FontSize="12" Margin="0,5,0,0" />
-                                    <ComboBox SelectedIndex="{Binding SheetLayoutIndex}" IsEnabled="{Binding IsEditingEnabled}">
-                                        <ComboBoxItem Content="Horizontal" />
-                                        <ComboBoxItem Content="Vertical" />
-                                        <ComboBoxItem Content="Grid" />
-                                    </ComboBox>
-
-                                    <!-- Grid layout fields -->
-                                    <StackPanel Spacing="5" IsVisible="{Binding SheetLayoutIndex, Converter={StaticResource IntToBoolConverter}, ConverterParameter=2}">
-                                        <Grid ColumnDefinitions="*,*">
-                                            <StackPanel Grid.Column="0" Spacing="5">
-                                                <TextBlock Text="Columns" Foreground="#888888" FontSize="11" />
-                                                <TextBox Text="{Binding Columns}" IsEnabled="{Binding IsEditingEnabled}" />
-                                            </StackPanel>
-                                            <StackPanel Grid.Column="1" Spacing="5" Margin="10,0,0,0">
-                                                <TextBlock Text="Rows" Foreground="#888888" FontSize="11" />
-                                                <TextBox Text="{Binding Rows}" IsEnabled="{Binding IsEditingEnabled}" />
-                                            </StackPanel>
-                                        </Grid>
-                                    </StackPanel>
-                                </StackPanel>
-                            </StackPanel>
-                        </ScrollViewer>
+                        <local:SpritePropertiesPanel />
                     </TabItem>
 
                     <!-- Animation Tab -->
                     <TabItem Header="Animation" FontSize="11">
-                        <ScrollViewer>
-                            <StackPanel Spacing="10">
-                                <DockPanel Margin="0,0,0,10">
-                                    <TextBlock DockPanel.Dock="Left" Text="Animations" FontWeight="Bold" Foreground="#CCCCCC" FontSize="12" VerticalAlignment="Center" />
-                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="5" HorizontalAlignment="Right">
-                                        <Button Content="+" Command="{Binding AddAnimationCommand}" Padding="8,4" FontSize="14" ToolTip.Tip="Add animation" />
-                                        <Button Content="−" Command="{Binding RemoveAnimationCommand}" Padding="8,4" FontSize="14" ToolTip.Tip="Remove selected animation" />
-                                    </StackPanel>
-                                </DockPanel>
-
-                                <ListBox ItemsSource="{Binding Animations}" 
-                                         SelectedItem="{Binding SelectedAnimation}"
-                                         Background="#1E1E1E" Foreground="White" MinHeight="150">
-                                    <ListBox.ItemTemplate>
-                                        <DataTemplate DataType="models:SpriteAnimation">
-                                            <StackPanel Orientation="Horizontal" Spacing="10">
-                                                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
-                                                <TextBlock Text="{Binding FrameCount, StringFormat='({0} frames)'}" Foreground="Gray" VerticalAlignment="Center" />
-                                            </StackPanel>
-                                        </DataTemplate>
-                                    </ListBox.ItemTemplate>
-                                </ListBox>
-
-                                <Separator Margin="0,10" />
-
-                                <TextBlock Text="Animation Properties" FontWeight="Bold" Foreground="#CCCCCC" FontSize="12" />
-
-                                <TextBlock Text="Name" Foreground="#CCCCCC" FontSize="12" />
-                                <TextBox Text="{Binding AnimationName}" />
-
-                                <Grid ColumnDefinitions="*,*">
-                                    <StackPanel Grid.Column="0" Spacing="5">
-                                        <TextBlock Text="Start Frame" Foreground="#CCCCCC" FontSize="12" />
-                                        <TextBox Text="{Binding AnimationStartFrame, Converter={StaticResource StringToIntConverter}, Mode=TwoWay}" />
-                                    </StackPanel>
-                                    <StackPanel Grid.Column="1" Spacing="5" Margin="10,0,0,0">
-                                        <TextBlock Text="Frame Count" Foreground="#CCCCCC" FontSize="12" />
-                                        <TextBox Text="{Binding AnimationFrameCount, Converter={StaticResource StringToIntConverter}, Mode=TwoWay}" />
-                                    </StackPanel>
-                                </Grid>
-
-                                <TextBlock Text="Duration (seconds)" Foreground="#CCCCCC" FontSize="12" />
-                                <TextBox Text="{Binding AnimationDuration}" />
-
-                                <TextBlock Text="Loop Type" Foreground="#CCCCCC" FontSize="12" Margin="0,5,0,0" />
-                                <ComboBox SelectedIndex="{Binding AnimationLoopTypeIndex}">
-                                    <ComboBoxItem Content="None" />
-                                    <ComboBoxItem Content="Loop" />
-                                    <ComboBoxItem Content="PingPong" />
-                                </ComboBox>
-
-                                <Button Content="Save Animation" Command="{Binding SaveAnimationCommand}" Margin="0,10,0,0" />
-                            </StackPanel>
-                        </ScrollViewer>
+                        <local:AnimationPanel />
                     </TabItem>
 
                     <!-- Atlas Tab -->

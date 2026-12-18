@@ -1,7 +1,7 @@
 using System.Globalization;
 using Avalonia.Data.Converters;
 
-namespace AnimaRpg.Editor.Controls.Workspaces;
+namespace AnimaRpg.Editor.Converters;
 
 /// <summary>
 /// Converts between string and int, handling empty strings as zero.

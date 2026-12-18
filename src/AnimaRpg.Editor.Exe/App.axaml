@@ -1,8 +1,15 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:sty="using:FluentAvalonia.Styling"
+             xmlns:cv="using:AnimaRpg.Editor.Converters"
              x:Class="AnimaRpg.Editor.App">
     <Application.Styles>
         <sty:FluentAvaloniaTheme PreferSystemTheme="True" PreferUserAccentColor="True" />
     </Application.Styles>
+
+    <Application.Resources>
+        <cv:StringToBoolConverter x:Key="StringToBoolConverter" />
+        <cv:IntToBoolConverter x:Key="IntToBoolConverter" />
+        <cv:StringToIntConverter x:Key="StringToIntConverter" />
+    </Application.Resources>
 </Application>
