@@ -20,6 +20,34 @@ public class AssetManager
         _projectPath = projectPath;
         _manifestPath = Path.Combine(projectPath, "assets.json");
         _manifest = LoadManifest();
+        
+        // Ensure default folders exist
+        EnsureDefaultFolders();
+    }
+
+    private void EnsureDefaultFolders()
+    {
+        var defaultFolders = new[] { "Sprites", "Spritesheets", "Atlas" };
+        var existingNames = _manifest.Folders.Select(f => f.Name).ToHashSet();
+        
+        bool changed = false;
+        foreach (var folderName in defaultFolders)
+        {
+            if (!existingNames.Contains(folderName))
+            {
+                _manifest.Folders.Add(new FolderInfo
+                {
+                    Id = Guid.NewGuid(),
+                    Name = folderName
+                });
+                changed = true;
+            }
+        }
+        
+        if (changed)
+        {
+            SaveManifest();
+        }
     }
 
     public void ImportAsset(string filePath, AssetType type, string? name = null)
@@ -43,6 +71,63 @@ public class AssetManager
     {
         _manifest.Assets.RemoveAll(a => a.Id == id);
         SaveManifest();
+    }
+
+    public void UpdateAsset(AssetEntry updatedAsset)
+    {
+        var index = _manifest.Assets.FindIndex(a => a.Id == updatedAsset.Id);
+        if (index >= 0)
+        {
+            _manifest.Assets[index] = updatedAsset;
+            SaveManifest();
+        }
+    }
+
+    // Folder management
+    public FolderInfo CreateFolder(string name, string? description = null)
+    {
+        var folder = new FolderInfo
+        {
+            Id = Guid.NewGuid(),
+            Name = name,
+            Description = description
+        };
+        _manifest.Folders.Add(folder);
+        SaveManifest();
+        return folder;
+    }
+
+    public void RenameFolder(Guid folderId, string newName)
+    {
+        var folder = _manifest.Folders.FirstOrDefault(f => f.Id == folderId);
+        if (folder != null)
+        {
+            folder.Name = newName;
+            SaveManifest();
+        }
+    }
+
+    public void DeleteFolder(Guid folderId)
+    {
+        _manifest.Folders.RemoveAll(f => f.Id == folderId);
+        
+        // Unassign assets from this folder
+        foreach (var asset in _manifest.Assets.Where(a => a.FolderId == folderId))
+        {
+            asset.FolderId = null;
+        }
+        
+        SaveManifest();
+    }
+
+    public FolderInfo? GetFolder(Guid folderId)
+    {
+        return _manifest.Folders.FirstOrDefault(f => f.Id == folderId);
+    }
+
+    public List<FolderInfo> GetFolders()
+    {
+        return _manifest.Folders.OrderBy(f => f.Name).ToList();
     }
 
     public AssetEntry? GetAsset(Guid id)
