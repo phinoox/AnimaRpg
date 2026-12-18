@@ -152,7 +152,7 @@ public class EditorViewModel : INotifyPropertyChanged
 
             _autoSaveManager.AutoSaved += (s, e) =>
             {
-                StatusMessage = "Auto-saved";
+                StatusMessage = $"Auto-saved at {DateTime.Now:T}";
             };
 
             // Load project name from settings
@@ -288,39 +288,78 @@ public class EditorViewModel : INotifyPropertyChanged
 
     private EditorCommand? DeserializeCommand(JournalEntry entry)
     {
-        // Only SpriteEditCommand is supported for now
-        if (entry.CommandType != "SpriteEditCommand" || entry.Data == null)
+        if (entry.Data == null)
             return null;
 
         try
         {
-            if (!entry.Data.TryGetValue("SpriteId", out var spriteIdObj) ||
-                !entry.Data.TryGetValue("Before", out var beforeObj) ||
-                !entry.Data.TryGetValue("After", out var afterObj))
+            // Handle SpriteEditCommand
+            if (entry.CommandType == "SpriteEditCommand")
             {
+                if (!entry.Data.TryGetValue("SpriteId", out var spriteIdObj) ||
+                    !entry.Data.TryGetValue("Before", out var beforeObj) ||
+                    !entry.Data.TryGetValue("After", out var afterObj))
+                {
+                    return null;
+                }
+
+                var spriteId = Guid.Parse(spriteIdObj.ToString()!);
+                var sprite = _assetManager?.GetAssetsByType(Models.AssetType.Sprite)
+                    .FirstOrDefault(s => s.Id == spriteId);
+
+                if (sprite == null)
+                    return null;
+
+                var before = DeserializeAssetEntry(beforeObj);
+                var after = DeserializeAssetEntry(afterObj);
+
+                if (before == null || after == null)
+                    return null;
+
+                var command = new AnimaRpg.Editor.Commands.SpriteEditCommand();
+                command.SetSprite(sprite);
+                command.SetStates(before, after);
+
+                return command;
+            }
+
+            // Handle AnimationEditCommand
+            if (entry.CommandType == "AnimationEditCommand")
+            {
+                if (!entry.Data.TryGetValue("AnimationId", out var animIdObj) ||
+                    !entry.Data.TryGetValue("Before", out var beforeObj) ||
+                    !entry.Data.TryGetValue("After", out var afterObj))
+                {
+                    return null;
+                }
+
+                var animId = Guid.Parse(animIdObj.ToString()!);
+                
+                // Find the animation in any sprite
+                Models.SpriteAnimation? beforeAnim = null;
+                Models.SpriteAnimation? afterAnim = null;
+                
+                var sprites = _assetManager?.GetAssetsByType(Models.AssetType.Sprite);
+                if (sprites == null)
+                    return null;
+
+                foreach (var sprite in sprites)
+                {
+                    beforeAnim = sprite.Animations.FirstOrDefault(a => a.Id == animId);
+                    if (beforeAnim != null)
+                        break;
+                }
+
+                if (beforeAnim == null)
+                    return null;
+
+                // For now, we can't easily deserialize SpriteAnimation from JSON
+                // This is a limitation - we'd need proper serialization
+                // For now, just return null and skip this command
                 return null;
             }
 
-            var spriteId = Guid.Parse(spriteIdObj.ToString()!);
-            var sprite = _assetManager?.GetAssetsByType(Models.AssetType.Sprite)
-                .FirstOrDefault(s => s.Id == spriteId);
-
-            if (sprite == null)
-                return null;
-
-            // Deserialize before and after states
-            var before = DeserializeAssetEntry(beforeObj);
-            var after = DeserializeAssetEntry(afterObj);
-
-            if (before == null || after == null)
-                return null;
-
-            // Create command and set states
-            var command = new AnimaRpg.Editor.Commands.SpriteEditCommand();
-            command.SetSprite(sprite);
-            command.SetStates(before, after);
-            
-            return command;
+            return null;
         }
         catch
         {

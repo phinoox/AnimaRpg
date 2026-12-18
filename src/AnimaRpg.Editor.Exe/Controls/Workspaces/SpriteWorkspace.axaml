@@ -25,7 +25,7 @@
                 </StackPanel>
 
                 <!-- Top: Tab Control -->
-                <TabControl Background="Transparent" BorderThickness="0">
+                <TabControl Background="Transparent" BorderThickness="0" SelectedIndex="{Binding SelectedTab}">
                     <!-- Properties Tab -->
                     <TabItem Header="Properties" FontSize="11">
                         <local:SpritePropertiesPanel />
@@ -34,6 +34,44 @@
                     <!-- Animation Tab -->
                     <TabItem Header="Animation" FontSize="11">
                         <local:AnimationPanel />
+                    </TabItem>
+
+                    <!-- Info Tab -->
+                    <TabItem Header="Info" FontSize="11">
+                        <ScrollViewer>
+                            <StackPanel Spacing="10">
+                                <TextBlock Text="Image Information" FontWeight="Bold" Foreground="#CCCCCC" FontSize="12" />
+
+                                <TextBlock Text="Resolution" Foreground="#888888" FontSize="11" Margin="0,5,0,0" />
+                                <TextBlock Foreground="White" FontSize="12">
+                                    <Run Text="{Binding ImageWidth}" /> x <Run Text="{Binding ImageHeight}" /> px
+                                </TextBlock>
+
+                                <TextBlock Text="File Format" Foreground="#888888" FontSize="11" Margin="0,10,0,0" />
+                                <TextBlock Text="{Binding FileFormat}" Foreground="White" FontSize="12" />
+
+                                <TextBlock Text="File Size" Foreground="#888888" FontSize="11" Margin="0,10,0,0" />
+                                <TextBlock Text="{Binding FileSize}" Foreground="White" FontSize="12" />
+
+                                <TextBlock Text="Color Depth" Foreground="#888888" FontSize="11" Margin="0,10,0,0" />
+                                <TextBlock Text="{Binding ColorDepth}" Foreground="White" FontSize="12" />
+
+                                <Separator Margin="0,10" />
+
+                                <TextBlock Text="Sprite Data" FontWeight="Bold" Foreground="#CCCCCC" FontSize="12" />
+
+                                <TextBlock Text="Name" Foreground="#888888" FontSize="11" Margin="0,5,0,0" />
+                                <TextBlock Text="{Binding SelectedSprite.Name}" Foreground="White" FontSize="12" />
+
+                                <TextBlock Text="Type" Foreground="#888888" FontSize="11" Margin="0,10,0,0" />
+                                <TextBlock Text="{Binding SelectedSprite.Format}" Foreground="White" FontSize="12" />
+
+                                <TextBlock Text="Animations" Foreground="#888888" FontSize="11" Margin="0,10,0,0" />
+                                <TextBlock Foreground="White" FontSize="12">
+                                    <Run Text="{Binding Animations.Count}" /> animation(s)
+                                </TextBlock>
+                            </StackPanel>
+                        </ScrollViewer>
                     </TabItem>
 
                     <!-- Atlas Tab -->

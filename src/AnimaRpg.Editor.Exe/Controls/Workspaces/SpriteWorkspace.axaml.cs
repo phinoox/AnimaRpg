@@ -26,7 +26,12 @@ public partial class SpriteWorkspace : UserControl
 
         // Subscribe to ViewModel events to trigger re-render
         _vm.ViewModeChanged += (s, e) => RenderPreview();
-        _vm.AnimationChanged += (s, e) => RenderPreview();
+        _vm.AnimationChanged += (s, e) => 
+        {
+            RenderPreview();
+            // Notify auto-save manager that a change occurred
+            _viewModel?.AutoSaveManager?.NotifyChange();
+        };
 
         // Wire up panel references so they can call back to us
         var listPanel = this.FindControl<SpriteListPanel>("SpriteListPanel");
@@ -245,6 +250,18 @@ public partial class SpriteWorkspace : UserControl
             var bitmap = new Bitmap(fullPath);
             var size = bitmap.Size;
 
+            // Load image metadata
+            var fileInfo = new FileInfo(fullPath);
+            var format = Path.GetExtension(fullPath).TrimStart('.').ToUpperInvariant();
+            var colorDepth = "32-bit RGBA"; // TODO: detect actual format
+            
+            _vm.UpdateImageMetadata(
+                (int)size.Width, 
+                (int)size.Height, 
+                fileInfo.Length, 
+                format, 
+                colorDepth);
+
             const double canvasSize = 512.0;
             double scaleX = canvasSize / size.Width;
             double scaleY = canvasSize / size.Height;
@@ -276,9 +293,9 @@ public partial class SpriteWorkspace : UserControl
                 DrawGrid(canvas, scaledWidth, scaledHeight, offsetX, offsetY,
                     _vm.SelectedSprite.FrameWidth.Value, _vm.SelectedSprite.FrameHeight.Value, scale);
 
-                if (_vm.ViewMode == "Animation" && _vm.SelectedAnimation != null)
+                if (_vm.ViewMode == "Animation" && _vm.CurrentAnimation != null)
                 {
-                    DrawAnimationHighlight(canvas, offsetX, offsetY, _vm.SelectedSprite, _vm.AnimationStartFrame, _vm.AnimationFrameCount, scale);
+                    DrawAnimationHighlight(canvas, offsetX, offsetY, _vm.SelectedSprite, _vm.CurrentAnimation.StartIndex, _vm.CurrentAnimation.FrameCount, scale);
                 }
             }
 
@@ -354,75 +371,5 @@ public partial class SpriteWorkspace : UserControl
             Canvas.SetTop(highlight, oy + (row * sfh));
             canvas.Children.Add(highlight);
         }
-    }
-
-    // Save handler that persists to AssetManager with undo/redo support
-    private void OnSaveClick(object? sender, RoutedEventArgs e)
-    {
-        if (_vm.SelectedSprite == null || _viewModel?.AssetManager == null) return;
-
-        // Capture before-state snapshot BEFORE any changes
-        var command = new SpriteEditCommand(_vm.SelectedSprite);
-
-        // Write ViewModel properties back to the sprite object
-        _vm.SelectedSprite.Name = _vm.SpriteName;
-        _vm.SelectedSprite.Width = _vm.SpriteWidth;
-        _vm.SelectedSprite.Height = _vm.SpriteHeight;
-        _vm.SelectedSprite.Format = (AnimaRpg.Editor.Models.SpriteFormat)_vm.SpriteTypeIndex;
-
-        if (_vm.SelectedSprite.Format == AnimaRpg.Editor.Models.SpriteFormat.SpriteSheet)
-        {
-            _vm.SelectedSprite.FrameWidth = _vm.FrameWidth;
-            _vm.SelectedSprite.FrameHeight = _vm.FrameHeight;
-            _vm.SelectedSprite.FrameCount = _vm.FrameCount;
-            _vm.SelectedSprite.Layout = (AnimaRpg.Editor.Models.SpriteSheetLayout)_vm.SheetLayoutIndex;
-
-            if ((AnimaRpg.Editor.Models.SpriteSheetLayout)_vm.SheetLayoutIndex == AnimaRpg.Editor.Models.SpriteSheetLayout.Grid)
-            {
-                _vm.SelectedSprite.Columns = _vm.Columns;
-                _vm.SelectedSprite.Rows = _vm.Rows;
-            }
-        }
-
-        var currentSpriteId = _vm.SelectedSprite.Id;
-        _viewModel.AssetManager.UpdateAsset(_vm.SelectedSprite);
-
-        // Capture after-state and push to undo stack
-        command.CaptureAfterState();
-        _viewModel.UndoRedoManager.Execute(command);
-
-        // Notify auto-save manager that a change occurred
-        _viewModel.AutoSaveManager?.NotifyChange();
-
-        _vm.IsEditingEnabled = false;
-        _vm.StatusMessage = $"Saved sprite '{_vm.SelectedSprite.Name}'";
-
-        // Reload data but preserve selection
-        LoadData();
-
-        // Re-select the same sprite after reload
-        var reloadedSprite = _vm.Sprites.FirstOrDefault(s => s.Id == currentSpriteId);
-        if (reloadedSprite != null)
-        {
-            _vm.SelectedSprite = reloadedSprite;
-        }
-    }
-
-    private void OnUndoClick(object? sender, RoutedEventArgs e)
-    {
-        _viewModel?.UndoRedoManager.Undo();
-        _vm.StatusMessage = "Undid last action";
-        
-        // Reload to reflect the undone state
-        LoadData();
-    }
-
-    private void OnRedoClick(object? sender, RoutedEventArgs e)
-    {
-        _viewModel?.UndoRedoManager.Redo();
-        _vm.StatusMessage = "Redid action";
-        
-        // Reload to reflect the redone state
-        LoadData();
     }
 }

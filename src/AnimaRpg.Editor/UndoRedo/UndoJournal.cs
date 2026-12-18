@@ -62,6 +62,17 @@ public class UndoJournal
                 ["After"] = spriteCmd.GetAfterState()
             };
         }
+        else if (command is Commands.AnimationEditCommand animCmd)
+        {
+            // For animations, we need the sprite ID - but we don't have direct access
+            // Store animation data for now, will need to fix this
+            entry.Data = new Dictionary<string, object>
+            {
+                ["AnimationId"] = animCmd.GetBeforeState().Id,
+                ["Before"] = animCmd.GetBeforeState(),
+                ["After"] = animCmd.GetAfterState()
+            };
+        }
 
         _entries.Add(entry);
 

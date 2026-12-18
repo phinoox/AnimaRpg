@@ -30,6 +30,18 @@ public partial class SpriteWorkspaceViewModel : ObservableObject
     private SpriteAnimation? selectedAnimation;
 
     /// <summary>
+    /// Wrapper ViewModel for editing the selected sprite.
+    /// </summary>
+    [ObservableProperty]
+    private SpriteEditorViewModel? currentSprite;
+
+    /// <summary>
+    /// Wrapper ViewModel for editing the selected animation.
+    /// </summary>
+    [ObservableProperty]
+    private AnimationEditorViewModel? currentAnimation;
+
+    /// <summary>
     /// Reference to the undo/redo manager, set by the workspace.
     /// </summary>
     public UndoRedoManager? UndoRedoManager { get; set; }
@@ -44,7 +56,7 @@ public partial class SpriteWorkspaceViewModel : ObservableObject
     private void FilterSprites()
     {
         Sprites.Clear();
-        
+
         var filtered = _allSprites.AsEnumerable();
 
         // Apply type filter if set
@@ -72,58 +84,10 @@ public partial class SpriteWorkspaceViewModel : ObservableObject
     }
 
     [ObservableProperty]
-    private string spriteName = string.Empty;
-
-    [ObservableProperty]
-    private string spriteFolder = "All";
-
-    [ObservableProperty]
-    private int spriteTypeIndex;
-
-    [ObservableProperty]
-    private int spriteWidth = 32;
-
-    [ObservableProperty]
-    private int spriteHeight = 32;
-
-    [ObservableProperty]
-    private int frameWidth = 32;
-
-    [ObservableProperty]
-    private int frameHeight = 32;
-
-    [ObservableProperty]
-    private int frameCount = 1;
-
-    [ObservableProperty]
-    private int sheetLayoutIndex;
-
-    [ObservableProperty]
-    private int columns = 4;
-
-    [ObservableProperty]
-    private int rows = 4;
-
-    [ObservableProperty]
-    private string animationName = string.Empty;
-
-    [ObservableProperty]
-    private int animationStartFrame;
-
-    [ObservableProperty]
-    private int animationFrameCount = 1;
-
-    [ObservableProperty]
-    private double animationDuration = 1.0;
-
-    [ObservableProperty]
-    private int animationLoopTypeIndex = 1;
-
-    [ObservableProperty]
-    private bool isEditingEnabled = true;
-
-    [ObservableProperty]
     private string viewMode = "Full";
+
+    [ObservableProperty]
+    private int selectedTab = 0; // 0=Properties, 1=Animation, 2=Info, 3=Atlas
 
     public event EventHandler? ViewModeChanged;
     public event EventHandler? AnimationChanged;
@@ -133,119 +97,120 @@ public partial class SpriteWorkspaceViewModel : ObservableObject
         ViewModeChanged?.Invoke(this, EventArgs.Empty);
     }
 
+    partial void OnSelectedTabChanged(int value)
+    {
+        // Auto-switch view mode based on tab
+        switch (value)
+        {
+            case 1: // Animation tab
+                ViewMode = "Animation";
+                break;
+            case 0: // Properties tab
+            case 2: // Info tab
+            case 3: // Atlas tab
+            default:
+                ViewMode = "Full";
+                break;
+        }
+    }
+
     [ObservableProperty]
     private string statusMessage = "Ready";
 
     [ObservableProperty]
     private FolderTab? selectedFolder;
 
-    public bool IsSpriteSheetSelected => SelectedSprite?.Format == SpriteFormat.SpriteSheet;
+    // Image metadata (populated when sprite is selected)
+    [ObservableProperty]
+    private int imageWidth;
+
+    [ObservableProperty]
+    private int imageHeight;
+
+    [ObservableProperty]
+    private string fileSize = string.Empty;
+
+    [ObservableProperty]
+    private string fileFormat = string.Empty;
+
+    [ObservableProperty]
+    private string colorDepth = string.Empty;
+
+    public bool IsSpriteSheetSelected => CurrentSprite?.IsSpriteSheet == true;
 
     partial void OnSelectedSpriteChanged(AssetEntry? value)
     {
         if (value != null)
         {
-            SpriteName = value.Name;
-            SpriteFolder = value.FolderId?.ToString() ?? "All";
-            SpriteTypeIndex = (int)value.Format;
-            SpriteWidth = value.Width ?? 32;
-            SpriteHeight = value.Height ?? 32;
-            FrameWidth = value.FrameWidth ?? 32;
-            FrameHeight = value.FrameHeight ?? 32;
-            FrameCount = value.FrameCount ?? 1;
-            SheetLayoutIndex = (int)(value.Layout ?? SpriteSheetLayout.Horizontal);
-            Columns = value.Columns ?? 4;
-            Rows = value.Rows ?? 4;
+            CurrentSprite = new SpriteEditorViewModel(value);
 
             Animations.Clear();
             foreach (var anim in value.Animations)
             {
                 Animations.Add(anim);
             }
+
+            SelectedAnimation = null;
+            CurrentAnimation = null;
         }
         else
         {
-            ClearSpriteProperties();
+            CurrentSprite = null;
+            CurrentAnimation = null;
+            Animations.Clear();
         }
 
         OnPropertyChanged(nameof(IsSpriteSheetSelected));
+    }
+
+    /// <summary>
+    /// Update image metadata from the actual file (called by workspace).
+    /// </summary>
+    public void UpdateImageMetadata(int width, int height, long fileSizeBytes, string format, string colorDepth)
+    {
+        ImageWidth = width;
+        ImageHeight = height;
+
+        // Format file size
+        if (fileSizeBytes < 1024)
+            FileSize = $"{fileSizeBytes} B";
+        else if (fileSizeBytes < 1024 * 1024)
+            FileSize = $"{fileSizeBytes / 1024.0:F1} KB";
+        else
+            FileSize = $"{fileSizeBytes / (1024.0 * 1024.0):F1} MB";
+
+        FileFormat = format;
+        ColorDepth = colorDepth;
     }
 
     partial void OnSelectedAnimationChanged(SpriteAnimation? value)
     {
         if (value != null)
         {
-            
-            AnimationName = value.Name;
-            AnimationStartFrame = value.StartIndex;
-            AnimationFrameCount = value.FrameCount;
-            AnimationDuration = value.Duration;
-            AnimationLoopTypeIndex = (int)value.LoopType;
+            CurrentAnimation = new AnimationEditorViewModel(value);
         }
-        
-        AnimationChanged?.Invoke(this, EventArgs.Empty);
-    }
-
-    partial void OnAnimationStartFrameChanged(int value)
-    {
-       AnimationChanged?.Invoke(this, EventArgs.Empty);
-       SaveAnimation();
-    }
-
-    partial void OnAnimationFrameCountChanged(int value)
-    {
-        AnimationChanged?.Invoke(this, EventArgs.Empty);
-        SaveAnimation();
-    }
-
-    private void ClearSpriteProperties()
-    {
-        SpriteName = string.Empty;
-        SpriteFolder = "All";
-        SpriteTypeIndex = 0;
-        SpriteWidth = 32;
-        SpriteHeight = 32;
-        FrameWidth = 32;
-        FrameHeight = 32;
-        FrameCount = 1;
-        SheetLayoutIndex = 0;
-        Columns = 4;
-        Rows = 4;
-        Animations.Clear();
-        SelectedAnimation = null;
-    }
-
-    [RelayCommand]
-    private void Edit()
-    {
-        IsEditingEnabled = true;
-        StatusMessage = "Editing enabled. Make changes and click Save.";
-    }
-
-    [RelayCommand]
-    private void Save()
-    {
-        if (SelectedSprite == null) return;
-
-        SelectedSprite.Name = SpriteName;
-        SelectedSprite.Width = SpriteWidth;
-        SelectedSprite.Height = SpriteHeight;
-
-        if (SelectedSprite.Format == SpriteFormat.SpriteSheet)
+        else
         {
-            SelectedSprite.FrameWidth = FrameWidth;
-            SelectedSprite.FrameHeight = FrameHeight;
-            SelectedSprite.FrameCount = FrameCount;
-            SelectedSprite.Layout = (SpriteSheetLayout)SheetLayoutIndex;
-            
-            if ((SpriteSheetLayout)SheetLayoutIndex == SpriteSheetLayout.Grid)
-            {
-                SelectedSprite.Columns = Columns;
-                SelectedSprite.Rows = Rows;
-            }
+            CurrentAnimation = null;
         }
 
-        StatusMessage = $"Saved sprite '{SelectedSprite.Name}'";
+        AnimationChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    partial void OnCurrentAnimationChanged(AnimationEditorViewModel? value)
+    {
+        if (value != null && SelectedSprite != null && SelectedAnimation != null)
+        {
+            // Create undo command with before-state snapshot
+            var command = new AnimaRpg.Editor.Commands.AnimationEditCommand(SelectedSprite, SelectedAnimation);
+            
+            // Capture after-state and push to undo stack
+            command.CaptureAfterState();
+            UndoRedoManager?.Execute(command);
+
+            // Notify auto-save and preview
+            AnimationChanged?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     [RelayCommand]
@@ -276,21 +241,8 @@ public partial class SpriteWorkspaceViewModel : ObservableObject
         SelectedSprite.Animations.Remove(SelectedAnimation);
         Animations.Remove(SelectedAnimation);
         SelectedAnimation = null;
+        CurrentAnimation = null;
         StatusMessage = "Animation removed";
-    }
-
-    [RelayCommand]
-    private void SaveAnimation()
-    {
-        if (SelectedAnimation == null) return;
-
-        SelectedAnimation.Name = AnimationName;
-        SelectedAnimation.StartIndex = AnimationStartFrame;
-        SelectedAnimation.FrameCount = AnimationFrameCount;
-        SelectedAnimation.Duration = AnimationDuration;
-        SelectedAnimation.LoopType = (AnimationLoopType)AnimationLoopTypeIndex;
-
-        StatusMessage = $"Saved animation '{SelectedAnimation.Name}'";
     }
 
     [RelayCommand]

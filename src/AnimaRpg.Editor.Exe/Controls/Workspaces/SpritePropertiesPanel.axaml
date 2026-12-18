@@ -9,12 +9,11 @@
             <TextBlock Text="Sprite Info" FontWeight="Bold" Foreground="#CCCCCC" FontSize="12" />
 
             <TextBlock Text="Name" Foreground="#CCCCCC" FontSize="12" />
-            <TextBox Text="{Binding SpriteName}" IsEnabled="{Binding IsEditingEnabled}" />
+            <TextBox Text="{Binding CurrentSprite.Name}" />
 
             <TextBlock Text="Folder" Foreground="#CCCCCC" FontSize="12" Margin="0,10,0,0" />
             <ComboBox ItemsSource="{Binding FolderTabs}"
-                      SelectedItem="{Binding SelectedFolder}"
-                      IsEnabled="{Binding IsEditingEnabled}">
+                      SelectedItem="{Binding SelectedFolder}">
                 <ComboBox.ItemTemplate>
                     <DataTemplate DataType="vm:FolderTab">
                         <TextBlock Text="{Binding Name}" />
@@ -23,7 +22,7 @@
             </ComboBox>
 
             <TextBlock Text="Type" Foreground="#CCCCCC" FontSize="12" Margin="0,10,0,0" />
-            <ComboBox SelectedIndex="{Binding SpriteTypeIndex}" IsEnabled="{Binding IsEditingEnabled}">
+            <ComboBox SelectedIndex="{Binding CurrentSprite.FormatIndex}">
                 <ComboBoxItem Content="Single Image" />
                 <ComboBoxItem Content="Sprite Sheet" />
                 <ComboBoxItem Content="Sprite Atlas" />
@@ -36,16 +35,16 @@
             <Grid ColumnDefinitions="*,*">
                 <StackPanel Grid.Column="0" Spacing="5">
                     <TextBlock Text="Width" Foreground="#CCCCCC" FontSize="12" />
-                    <TextBox Text="{Binding SpriteWidth}" IsEnabled="{Binding IsEditingEnabled}" />
+                    <TextBox Text="{Binding CurrentSprite.Width}" />
                 </StackPanel>
                 <StackPanel Grid.Column="1" Spacing="5" Margin="10,0,0,0">
                     <TextBlock Text="Height" Foreground="#CCCCCC" FontSize="12" />
-                    <TextBox Text="{Binding SpriteHeight}" IsEnabled="{Binding IsEditingEnabled}" />
+                    <TextBox Text="{Binding CurrentSprite.Height}" />
                 </StackPanel>
             </Grid>
 
             <!-- Sprite Sheet specific fields -->
-            <StackPanel Spacing="10" Margin="0,10,0,0" IsVisible="{Binding IsSpriteSheetSelected}">
+            <StackPanel Spacing="10" Margin="0,10,0,0" IsVisible="{Binding CurrentSprite.IsSpriteSheet}">
                 <Separator />
                 <TextBlock Text="Sprite Sheet Settings" FontWeight="Bold" Foreground="#CCCCCC" FontSize="12" />
 
@@ -53,35 +52,35 @@
                 <Grid ColumnDefinitions="*,*,*">
                     <StackPanel Grid.Column="0" Spacing="5">
                         <TextBlock Text="Frame Width" Foreground="#888888" FontSize="11" />
-                        <TextBox Text="{Binding FrameWidth}" IsEnabled="{Binding IsEditingEnabled}" />
+                        <TextBox Text="{Binding CurrentSprite.FrameWidth}" />
                     </StackPanel>
                     <StackPanel Grid.Column="1" Spacing="5" Margin="5,0,0,0">
                         <TextBlock Text="Frame Height" Foreground="#888888" FontSize="11" />
-                        <TextBox Text="{Binding FrameHeight}" IsEnabled="{Binding IsEditingEnabled}" />
+                        <TextBox Text="{Binding CurrentSprite.FrameHeight}" />
                     </StackPanel>
                     <StackPanel Grid.Column="2" Spacing="5" Margin="5,0,0,0">
                         <TextBlock Text="Frame Count" Foreground="#888888" FontSize="11" />
-                        <TextBox Text="{Binding FrameCount}" IsEnabled="{Binding IsEditingEnabled}" />
+                        <TextBox Text="{Binding CurrentSprite.FrameCount}" />
                     </StackPanel>
                 </Grid>
 
                 <TextBlock Text="Layout" Foreground="#CCCCCC" FontSize="12" Margin="0,5,0,0" />
-                <ComboBox SelectedIndex="{Binding SheetLayoutIndex}" IsEnabled="{Binding IsEditingEnabled}">
+                <ComboBox SelectedIndex="{Binding CurrentSprite.LayoutIndex}">
                     <ComboBoxItem Content="Horizontal" />
                     <ComboBoxItem Content="Vertical" />
                     <ComboBoxItem Content="Grid" />
                 </ComboBox>
 
                 <!-- Grid layout fields -->
-                <StackPanel Spacing="5" IsVisible="{Binding SheetLayoutIndex, Converter={StaticResource IntToBoolConverter}, ConverterParameter=2}">
+                <StackPanel Spacing="5" IsVisible="{Binding CurrentSprite.LayoutIndex, Converter={StaticResource IntToBoolConverter}, ConverterParameter=2}">
                     <Grid ColumnDefinitions="*,*">
                         <StackPanel Grid.Column="0" Spacing="5">
                             <TextBlock Text="Columns" Foreground="#888888" FontSize="11" />
-                            <TextBox Text="{Binding Columns}" IsEnabled="{Binding IsEditingEnabled}" />
+                            <TextBox Text="{Binding CurrentSprite.Columns}" />
                         </StackPanel>
                         <StackPanel Grid.Column="1" Spacing="5" Margin="10,0,0,0">
                             <TextBlock Text="Rows" Foreground="#888888" FontSize="11" />
-                            <TextBox Text="{Binding Rows}" IsEnabled="{Binding IsEditingEnabled}" />
+                            <TextBox Text="{Binding CurrentSprite.Rows}" />
                         </StackPanel>
                     </Grid>
                 </StackPanel>
