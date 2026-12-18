@@ -43,8 +43,9 @@ public partial class MainWindow : Window
         dataContent?.Content = _dataWorkspace;
         scriptContent?.Content = _scriptWorkspace;
 
-        // Wire up MapWorkspace view model (others will be added later)
+        // Wire up workspace view models
         _mapWorkspace.SetViewModel(_viewModel);
+        _dataWorkspace.SetViewModel(_viewModel);
 
         // Load recent projects
         LoadRecentProjects();

@@ -1,9 +1,13 @@
+using System.Text.Json.Serialization;
+
 namespace AnimaRpg.GameSystems;
 
 /// <summary>
 /// Base class for all characters (player, NPCs, enemies).
 /// Users inherit from this and override virtual methods to customize behavior.
 /// </summary>
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
+[JsonDerivedType(typeof(NpcCharacter), "npc")]
 public abstract class Character
 {
     public string Id { get; set; } = string.Empty;

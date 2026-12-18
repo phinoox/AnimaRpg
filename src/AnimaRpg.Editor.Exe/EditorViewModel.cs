@@ -22,6 +22,11 @@ public class EditorViewModel : INotifyPropertyChanged
     public event EventHandler? ProjectOpened;
     public event EventHandler? ProjectClosed;
 
+    /// <summary>
+    /// Access the project database for direct data operations.
+    /// </summary>
+    public ProjectDatabase? Database => _database;
+
     // Collections for data binding
     public ObservableCollection<CharacterEntry> Characters { get; } = new();
     public ObservableCollection<ItemEntry> Items { get; } = new();
@@ -163,6 +168,27 @@ public class EditorViewModel : INotifyPropertyChanged
         StatusMessage = "Project settings updated";
     }
 
+    /// <summary>
+    /// Reload characters from the database into the Characters collection.
+    /// Call this after database changes to refresh the UI.
+    /// </summary>
+    public void ReloadCharacters()
+    {
+        if (_database == null) return;
+
+        Characters.Clear();
+        foreach (var character in _database.GetAllCharacters())
+        {
+            Characters.Add(new CharacterEntry
+            {
+                Id = character.Id,
+                Name = character.Name,
+                Type = character.GetType().Name
+            });
+        }
+        OnPropertyChanged(nameof(Characters));
+    }
+
     private void LoadProjectData()
     {
         Characters.Clear();
@@ -193,7 +219,7 @@ public class EditorViewModel : INotifyPropertyChanged
             {
                 Id = character.Id,
                 Name = character.Name,
-                Type = "BaseCharacter" // TODO: Determine type from actual character class
+                Type = character.GetType().Name
             });
             charactersNode.Children.Add(new OutlinerNode { Name = character.Name, Type = "character" });
         }

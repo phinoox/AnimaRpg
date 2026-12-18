@@ -1,0 +1,28 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="AnimaRpg.Editor.Controls.ConfirmationDialog"
+        Title="Confirm"
+        Width="400"
+        Height="180"
+        WindowStartupLocation="CenterOwner"
+        CanResize="False">
+
+    <Panel>
+        <Border Background="#2D2D30" />
+
+        <Grid Margin="20" RowDefinitions="Auto,*,Auto">
+            <!-- Header -->
+            <StackPanel Grid.Row="0" Spacing="10" Margin="0,0,0,20">
+                <TextBlock x:Name="TitleText" Text="Confirm" FontSize="18" FontWeight="Bold" Foreground="White" />
+                <TextBlock x:Name="MessageText" Text="Are you sure?" 
+                           Foreground="#CCCCCC" TextWrapping="Wrap" />
+            </StackPanel>
+
+            <!-- Buttons -->
+            <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+                <Button Content="Cancel" Click="OnCancelClick" Padding="20,8" />
+                <Button Content="OK" Click="OnOkClick" Padding="20,8" />
+            </StackPanel>
+        </Grid>
+    </Panel>
+</Window>

@@ -255,9 +255,32 @@ public partial class MapWorkspace : UserControl
         LoadMapList();
     }
 
-    private void OnDeleteMapClick(object? sender, RoutedEventArgs e)
+    private async void OnDeleteMapClick(object? sender, RoutedEventArgs e)
     {
-        // TODO: Implement delete with confirmation
+        if (_mapManager == null || _currentMap == null) return;
+
+        // Show confirmation dialog
+        var dialog = new ConfirmationDialog();
+        dialog.SetContent("Delete Map", $"Are you sure you want to delete map '{_currentMap.Name}'? This cannot be undone.");
+
+        var mainWindow = MainWindow.Instance;
+        if (mainWindow != null)
+        {
+            await dialog.ShowDialog(mainWindow);
+        }
+
+        if (!dialog.IsConfirmed) return;
+
+        _mapManager.DeleteMap(_currentMap.Id);
+        _currentMap = null;
+
+        LoadMapList();
+        UpdateMapUI();
+
+        if (_viewModel != null)
+        {
+            _viewModel.StatusMessage = "Map deleted";
+        }
     }
 
     private void UpdateMapUI()

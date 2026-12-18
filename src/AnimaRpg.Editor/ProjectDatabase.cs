@@ -9,14 +9,16 @@ namespace AnimaRpg.Editor;
 
 /// <summary>
 /// JSON-based project database for storing game data.
-/// Uses .agame extension for project files.
+/// Uses .agame extension for settings/metadata, data.json for game data.
 /// </summary>
 public class ProjectDatabase : IDisposable
 {
     public const string ProjectExtension = ".agame";
+    public const string DataFileName = "data.json";
 
     private readonly string _projectPath;
     private readonly string _projectFilePath;
+    private readonly string _dataFilePath;
     private ProjectSettings _settings;
     private ProjectData _data;
 
@@ -30,6 +32,7 @@ public class ProjectDatabase : IDisposable
         // Project file is named after the directory with .agame extension
         string projectName = Path.GetFileName(projectPath);
         _projectFilePath = Path.Combine(projectPath, projectName + ProjectExtension);
+        _dataFilePath = Path.Combine(projectPath, DataFileName);
 
         _settings = LoadSettings();
         _data = LoadData();
@@ -38,9 +41,14 @@ public class ProjectDatabase : IDisposable
     public void Save()
     {
         var options = new JsonSerializerOptions { WriteIndented = true };
-        var projectFile = new ProjectFile { Settings = _settings, Data = _data };
-        string json = JsonSerializer.Serialize(projectFile, options);
-        File.WriteAllText(_projectFilePath, json);
+        
+        // Save settings to .agame file
+        var settingsJson = JsonSerializer.Serialize(_settings, options);
+        File.WriteAllText(_projectFilePath, settingsJson);
+        
+        // Save data to data.json
+        string dataJson = JsonSerializer.Serialize(_data, options);
+        File.WriteAllText(_dataFilePath, dataJson);
     }
 
     private ProjectSettings LoadSettings()
@@ -50,8 +58,7 @@ public class ProjectDatabase : IDisposable
             try
             {
                 string json = File.ReadAllText(_projectFilePath);
-                var projectFile = JsonSerializer.Deserialize<ProjectFile>(json);
-                return projectFile?.Settings ?? new ProjectSettings();
+                return JsonSerializer.Deserialize<ProjectSettings>(json) ?? new ProjectSettings();
             }
             catch
             {
@@ -63,14 +70,12 @@ public class ProjectDatabase : IDisposable
 
     private ProjectData LoadData()
     {
-        // Load from .agame file
-        if (File.Exists(_projectFilePath))
+        if (File.Exists(_dataFilePath))
         {
             try
             {
-                string json = File.ReadAllText(_projectFilePath);
-                var projectFile = JsonSerializer.Deserialize<ProjectFile>(json);
-                return projectFile?.Data ?? new ProjectData();
+                string json = File.ReadAllText(_dataFilePath);
+                return JsonSerializer.Deserialize<ProjectData>(json) ?? new ProjectData();
             }
             catch
             {
@@ -103,6 +108,54 @@ public class ProjectDatabase : IDisposable
             existing.Resistance = character.Resistance;
             existing.Speed = character.Speed;
         }
+        Save();
+    }
+
+    public void SaveNpcCharacter(NpcCharacter character)
+    {
+        var existing = _data.Characters.FirstOrDefault(c => c.Id == character.Id);
+        if (existing == null)
+        {
+            _data.Characters.Add(character);
+        }
+        else
+        {
+            // Update existing character properties
+            existing.Name = character.Name;
+            existing.Level = character.Level;
+            existing.Experience = character.Experience;
+            existing.ExperienceToLevel = character.ExperienceToLevel;
+            existing.MaxHealth = character.MaxHealth;
+            existing.CurrentHealth = character.CurrentHealth;
+            existing.Attack = character.Attack;
+            existing.Defense = character.Defense;
+            existing.Magic = character.Magic;
+            existing.Resistance = character.Resistance;
+            existing.Speed = character.Speed;
+
+            // Update NpcCharacter-specific properties if it's the right type
+            if (existing is NpcCharacter existingNpc && character is NpcCharacter charNpc)
+            {
+                existingNpc.Description = charNpc.Description;
+                existingNpc.SpriteAssetId = charNpc.SpriteAssetId;
+                existingNpc.PortraitAssetId = charNpc.PortraitAssetId;
+                existingNpc.DialogueId = charNpc.DialogueId;
+                existingNpc.StartMapId = charNpc.StartMapId;
+                existingNpc.StartX = charNpc.StartX;
+                existingNpc.StartY = charNpc.StartY;
+            }
+        }
+        Save();
+    }
+
+    public NpcCharacter? GetNpcCharacter(string id)
+    {
+        return _data.Characters.FirstOrDefault(c => c.Id == id) as NpcCharacter;
+    }
+
+    public void DeleteCharacter(string id)
+    {
+        _data.Characters.RemoveAll(c => c.Id == id);
         Save();
     }
 
