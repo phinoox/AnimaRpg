@@ -185,6 +185,17 @@ public class ProjectDatabase : IDisposable
 
     public List<InventoryItem> GetAllItems() => _data.Items;
 
+    public BasicItem? GetItem(string id)
+    {
+        return _data.Items.FirstOrDefault(i => i.Id == id) as BasicItem;
+    }
+
+    public void DeleteItem(string id)
+    {
+        _data.Items.RemoveAll(i => i.Id == id);
+        Save();
+    }
+
     // Quest operations
     public void SaveQuest(Quest quest)
     {

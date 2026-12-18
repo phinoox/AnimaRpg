@@ -108,7 +108,7 @@ public partial class DataWorkspace : UserControl
                 await CreateNewCharacter();
                 break;
             case "Item":
-                // TODO: Create new item dialog
+                await CreateNewItem();
                 break;
             case "Quest":
                 // TODO: Create new quest dialog
@@ -139,6 +139,32 @@ public partial class DataWorkspace : UserControl
             _viewModel.ReloadCharacters();
             LoadDataForCurrentType();
             _viewModel.StatusMessage = $"Character '{character.Name}' created";
+        }
+    }
+
+    private async System.Threading.Tasks.Task CreateNewItem()
+    {
+        if (_viewModel == null || _viewModel.Database == null) return;
+
+        var dialog = new NewItemDialog();
+        var mainWindow = MainWindow.Instance;
+        if (mainWindow != null)
+        {
+            await dialog.ShowDialog(mainWindow);
+        }
+
+        if (dialog.IsCreated && !string.IsNullOrWhiteSpace(dialog.ItemName))
+        {
+            var item = new BasicItem(dialog.ItemName)
+            {
+                Id = Guid.NewGuid().ToString(),
+                Description = dialog.Description
+            };
+
+            _viewModel.Database.SaveItem(item);
+            _viewModel.ReloadItems();
+            LoadDataForCurrentType();
+            _viewModel.StatusMessage = $"Item '{item.Name}' created";
         }
     }
 }

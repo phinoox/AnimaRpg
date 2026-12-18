@@ -1,0 +1,36 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="AnimaRpg.Editor.Controls.NewItemDialog"
+        Title="New Item"
+        Width="400"
+        Height="250"
+        WindowStartupLocation="CenterOwner"
+        CanResize="False">
+
+    <Panel>
+        <Border Background="#2D2D30" />
+
+        <Grid Margin="20" RowDefinitions="Auto,Auto,Auto,*,Auto">
+            <!-- Title -->
+            <TextBlock Grid.Row="0" Text="New Item" FontSize="18" FontWeight="Bold" Foreground="White" Margin="0,0,0,20" />
+
+            <!-- Name -->
+            <StackPanel Grid.Row="1" Spacing="5" Margin="0,0,0,15">
+                <TextBlock Text="Name" Foreground="#CCCCCC" FontSize="12" />
+                <TextBox x:Name="NameTextBox" Watermark="Enter item name..." />
+            </StackPanel>
+
+            <!-- Description -->
+            <StackPanel Grid.Row="2" Spacing="5" Margin="0,0,0,15">
+                <TextBlock Text="Description" Foreground="#CCCCCC" FontSize="12" />
+                <TextBox x:Name="DescriptionTextBox" Watermark="Enter description (optional)..." AcceptsReturn="True" TextWrapping="Wrap" MinHeight="60" />
+            </StackPanel>
+
+            <!-- Buttons -->
+            <StackPanel Grid.Row="4" Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+                <Button Content="Cancel" Click="OnCancelClick" Padding="20,8" />
+                <Button Content="Create" Click="OnCreateClick" Padding="20,8" />
+            </StackPanel>
+        </Grid>
+    </Panel>
+</Window>

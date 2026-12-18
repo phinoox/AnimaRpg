@@ -39,6 +39,7 @@
                 <MenuItem Header="_Map Workspace" Click="OnMenuViewMap" />
                 <MenuItem Header="_Story Workspace" Click="OnMenuViewStory" />
                 <MenuItem Header="_Data Workspace" Click="OnMenuViewData" />
+                <MenuItem Header="_Sprite Workspace" Click="OnMenuViewSprite" />
                 <MenuItem Header="_Script Workspace" Click="OnMenuViewScript" />
             </MenuItem>
             <MenuItem Header="_Help">
@@ -60,6 +61,9 @@
             </TabItem>
             <TabItem Header="Data">
                 <ContentControl x:Name="DataWorkspaceContent" />
+            </TabItem>
+            <TabItem Header="Sprite">
+                <ContentControl x:Name="SpriteWorkspaceContent" />
             </TabItem>
             <TabItem Header="Script">
                 <ContentControl x:Name="ScriptWorkspaceContent" />

@@ -1,12 +1,22 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:AnimaRpg.Editor"
              x:Class="AnimaRpg.Editor.Controls.DataTypes.ItemEditor">
 
     <Grid ColumnDefinitions="200,*,300">
         <!-- Left Panel: Item List -->
         <Border Grid.Column="0" Background="#2D2D30" Padding="10">
             <DockPanel>
-                <ListBox x:Name="ItemList" Background="#1E1E1E" Foreground="White" />
+                <ListBox x:Name="ItemList" Background="#1E1E1E" Foreground="White" SelectionChanged="OnItemSelectionChanged">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate DataType="local:ItemEntry">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <TextBlock Text="📦" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
             </DockPanel>
         </Border>
 
@@ -15,7 +25,7 @@
             <DockPanel>
                 <TextBlock DockPanel.Dock="Top" Text="Item Preview" FontWeight="Bold" Foreground="White" Margin="0,0,0,10" />
                 <Border Background="#2D2D30" CornerRadius="4">
-                    <TextBlock x:Name="PreviewText" Text="Item editor coming soon..."
+                    <TextBlock x:Name="PreviewText" Text="Select an item to preview"
                                Foreground="Gray" HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
             </DockPanel>
@@ -25,7 +35,76 @@
         <Border Grid.Column="2" Background="#2D2D30" Padding="10">
             <DockPanel>
                 <TextBlock DockPanel.Dock="Top" Text="Item Properties" FontWeight="Bold" Foreground="White" Margin="0,0,0,10" />
-                <TextBlock Text="Coming soon..." Foreground="Gray" HorizontalAlignment="Center" VerticalAlignment="Center" />
+
+                <ScrollViewer>
+                    <StackPanel Spacing="10">
+                        <!-- Basic Info -->
+                        <TextBlock Text="Basic Info" FontWeight="Bold" Foreground="#CCCCCC" FontSize="12" />
+
+                        <TextBlock Text="Name" Foreground="#CCCCCC" FontSize="12" />
+                        <TextBox x:Name="ItemNameTextBox" IsEnabled="False" />
+
+                        <TextBlock Text="Description" Foreground="#CCCCCC" FontSize="12" Margin="0,10,0,0" />
+                        <TextBox x:Name="ItemDescriptionTextBox" IsEnabled="False" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="60" />
+
+                        <Separator Margin="0,10" />
+
+                        <!-- Item Stats -->
+                        <TextBlock Text="Item Stats" FontWeight="Bold" Foreground="#CCCCCC" FontSize="12" />
+
+                        <Grid ColumnDefinitions="*,*">
+                            <StackPanel Grid.Column="0" Spacing="5">
+                                <TextBlock Text="Value" Foreground="#CCCCCC" FontSize="12" />
+                                <TextBox x:Name="ItemValueTextBox" IsEnabled="False" Text="0" />
+
+                                <TextBlock Text="Rarity" Foreground="#CCCCCC" FontSize="12" Margin="0,10,0,0" />
+                                <ComboBox x:Name="ItemRarityComboBox" IsEnabled="False" SelectedIndex="0">
+                                    <ComboBoxItem Content="Common" />
+                                    <ComboBoxItem Content="Uncommon" />
+                                    <ComboBoxItem Content="Rare" />
+                                    <ComboBoxItem Content="Epic" />
+                                    <ComboBoxItem Content="Legendary" />
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="5" Margin="10,0,0,0">
+                                <TextBlock Text="Stack Size" Foreground="#CCCCCC" FontSize="12" />
+                                <TextBox x:Name="ItemStackSizeTextBox" IsEnabled="False" Text="1" />
+
+                                <TextBlock Text="Max Stack" Foreground="#CCCCCC" FontSize="12" Margin="0,10,0,0" />
+                                <TextBox x:Name="ItemMaxStackTextBox" IsEnabled="False" Text="99" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Separator Margin="0,10" />
+
+                        <!-- Equipment -->
+                        <TextBlock Text="Equipment" FontWeight="Bold" Foreground="#CCCCCC" FontSize="12" />
+
+                        <CheckBox x:Name="ItemEquippableCheckBox" IsEnabled="False" Content="Equippable" />
+
+                        <TextBlock Text="Equipment Slot" Foreground="#CCCCCC" FontSize="12" Margin="0,10,0,0" />
+                        <ComboBox x:Name="ItemEquipSlotComboBox" IsEnabled="False" SelectedIndex="-1">
+                            <ComboBoxItem Content="(None)" />
+                            <ComboBoxItem Content="Weapon" />
+                            <ComboBoxItem Content="Shield" />
+                            <ComboBoxItem Content="Helmet" />
+                            <ComboBoxItem Content="Armor" />
+                            <ComboBoxItem Content="Gloves" />
+                            <ComboBoxItem Content="Boots" />
+                            <ComboBoxItem Content="Accessory 1" />
+                            <ComboBoxItem Content="Accessory 2" />
+                        </ComboBox>
+
+                        <Separator Margin="0,10" />
+
+                        <!-- Action Buttons -->
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <Button x:Name="EditButton" Content="Edit" Click="OnEditClick" IsEnabled="False" />
+                            <Button x:Name="SaveButton" Content="Save" Click="OnSaveClick" IsEnabled="False" />
+                            <Button x:Name="DeleteButton" Content="Delete" Click="OnDeleteClick" IsEnabled="False" />
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
             </DockPanel>
         </Border>
     </Grid>

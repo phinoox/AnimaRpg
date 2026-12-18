@@ -5,6 +5,7 @@ using Avalonia.Platform.Storage;
 using System;
 using System.Linq;
 using AnimaRpg.Editor.Controls;
+using AnimaRpg.Editor.Controls.Workspaces;
 
 namespace AnimaRpg.Editor;
 
@@ -17,6 +18,7 @@ public partial class MainWindow : Window
     private readonly MapWorkspace _mapWorkspace;
     private readonly StoryWorkspace _storyWorkspace;
     private readonly DataWorkspace _dataWorkspace;
+    private readonly SpriteWorkspace _spriteWorkspace;
     private readonly ScriptWorkspace _scriptWorkspace;
 
     public MainWindow()
@@ -30,22 +32,26 @@ public partial class MainWindow : Window
         _mapWorkspace = new MapWorkspace();
         _storyWorkspace = new StoryWorkspace();
         _dataWorkspace = new DataWorkspace();
+        _spriteWorkspace = new SpriteWorkspace();
         _scriptWorkspace = new ScriptWorkspace();
 
         // Set workspace contents
         var mapContent = this.FindControl<ContentControl>("MapWorkspaceContent");
         var storyContent = this.FindControl<ContentControl>("StoryWorkspaceContent");
         var dataContent = this.FindControl<ContentControl>("DataWorkspaceContent");
+        var spriteContent = this.FindControl<ContentControl>("SpriteWorkspaceContent");
         var scriptContent = this.FindControl<ContentControl>("ScriptWorkspaceContent");
 
         mapContent?.Content = _mapWorkspace;
         storyContent?.Content = _storyWorkspace;
         dataContent?.Content = _dataWorkspace;
+        spriteContent?.Content = _spriteWorkspace;
         scriptContent?.Content = _scriptWorkspace;
 
         // Wire up workspace view models
         _mapWorkspace.SetViewModel(_viewModel);
         _dataWorkspace.SetViewModel(_viewModel);
+        _spriteWorkspace.SetViewModel(_viewModel);
 
         // Load recent projects
         LoadRecentProjects();
@@ -180,10 +186,16 @@ public partial class MainWindow : Window
         tabs?.SelectedIndex = 2;
     }
 
-    private void OnMenuViewScript(object? sender, RoutedEventArgs e)
+    private void OnMenuViewSprite(object? sender, RoutedEventArgs e)
     {
         var tabs = this.FindControl<TabControl>("WorkspaceTabs");
         tabs?.SelectedIndex = 3;
+    }
+
+    private void OnMenuViewScript(object? sender, RoutedEventArgs e)
+    {
+        var tabs = this.FindControl<TabControl>("WorkspaceTabs");
+        tabs?.SelectedIndex = 4;
     }
 
     private void OnMenuDocumentation(object? sender, RoutedEventArgs e)

@@ -13,6 +13,7 @@ namespace AnimaRpg.Editor;
 public class EditorViewModel : INotifyPropertyChanged
 {
     private ProjectDatabase? _database;
+    private AssetManager? _assetManager;
     private string _projectPath = string.Empty;
     private string _projectName = string.Empty;
     private bool _isProjectOpen;
@@ -26,6 +27,11 @@ public class EditorViewModel : INotifyPropertyChanged
     /// Access the project database for direct data operations.
     /// </summary>
     public ProjectDatabase? Database => _database;
+
+    /// <summary>
+    /// Central asset manager for the open project.
+    /// </summary>
+    public AssetManager? AssetManager => _assetManager;
 
     // Collections for data binding
     public ObservableCollection<CharacterEntry> Characters { get; } = new();
@@ -86,17 +92,18 @@ public class EditorViewModel : INotifyPropertyChanged
             ProjectName = name;
             ProjectPath = path;
             _database = new ProjectDatabase(path);
-            
+            _assetManager = new AssetManager(path);
+
             // Set project settings
             _database.Settings.Name = name;
             _database.Settings.Created = DateTime.Now;
             _database.Settings.Modified = DateTime.Now;
             _database.Save();
-            
+
             IsProjectOpen = true;
             LoadProjectData();
             StatusMessage = $"New project '{name}' created";
-            
+
             // Notify listeners
             ProjectOpened?.Invoke(this, EventArgs.Empty);
         }
@@ -112,6 +119,7 @@ public class EditorViewModel : INotifyPropertyChanged
         {
             ProjectPath = path;
             _database = new ProjectDatabase(path);
+            _assetManager = new AssetManager(path);
             IsProjectOpen = true;
 
             // Load project name from settings
@@ -119,7 +127,7 @@ public class EditorViewModel : INotifyPropertyChanged
 
             LoadProjectData();
             StatusMessage = $"Project '{ProjectName}' opened";
-            
+
             // Notify listeners
             ProjectOpened?.Invoke(this, EventArgs.Empty);
         }
@@ -187,6 +195,30 @@ public class EditorViewModel : INotifyPropertyChanged
             });
         }
         OnPropertyChanged(nameof(Characters));
+    }
+
+    /// <summary>
+    /// Reload items from the database into the Items collection.
+    /// Call this after database changes to refresh the UI.
+    /// </summary>
+    public void ReloadItems()
+    {
+        if (_database == null) return;
+
+        Items.Clear();
+        foreach (var item in _database.GetAllItems())
+        {
+            Items.Add(new ItemEntry
+            {
+                Id = item.Id,
+                Name = item.Name,
+                Description = item.Description,
+                Value = item.Value,
+                IsEquippable = item.IsEquippable,
+                EquipSlot = item.EquipSlot?.ToString()
+            });
+        }
+        OnPropertyChanged(nameof(Items));
     }
 
     private void LoadProjectData()

@@ -12,7 +12,6 @@ namespace AnimaRpg.Editor.Controls;
 public partial class MapWorkspace : UserControl
 {
     private EditorViewModel? _viewModel;
-    private AssetManager? _assetManager;
     private MapManager? _mapManager;
     private GameMap? _currentMap;
     private Guid? _selectedTileAssetId;
@@ -43,11 +42,11 @@ public partial class MapWorkspace : UserControl
     public void SetViewModel(EditorViewModel viewModel)
     {
         _viewModel = viewModel;
-        
+
         // Subscribe to project events
         _viewModel.ProjectOpened += OnProjectOpened;
         _viewModel.ProjectClosed += OnProjectClosed;
-        
+
         // Initialize managers if project is already open
         if (_viewModel.IsProjectOpen)
         {
@@ -62,7 +61,6 @@ public partial class MapWorkspace : UserControl
 
     private void OnProjectClosed(object? sender, EventArgs e)
     {
-        _assetManager = null;
         _mapManager = null;
         _currentMap = null;
         UpdateMapUI();
@@ -78,7 +76,6 @@ public partial class MapWorkspace : UserControl
         if (_viewModel == null || !_viewModel.IsProjectOpen) return;
 
         string projectPath = _viewModel.ProjectPath;
-        _assetManager = new AssetManager(projectPath);
         _mapManager = new MapManager(projectPath);
 
         LoadTilePalette();
@@ -87,8 +84,6 @@ public partial class MapWorkspace : UserControl
 
     private void LoadTilePalette()
     {
-        if (_assetManager == null) return;
-
         var tilePaletteList = this.FindControl<ListBox>("TilePaletteList");
         if (tilePaletteList == null) return;
 
@@ -110,15 +105,18 @@ public partial class MapWorkspace : UserControl
         }
 
         // Add image tiles from assets
-        var tileAssets = _assetManager.GetAssetsByType(AssetType.Tile);
-        foreach (var asset in tileAssets)
+        if (_viewModel?.AssetManager != null)
         {
-            tilePaletteList.Items.Add(new TilePaletteItem
+            var tileAssets = _viewModel.AssetManager.GetAssetsByType(AssetType.Tile);
+            foreach (var asset in tileAssets)
             {
-                AssetId = asset.Id,
-                Name = asset.Name,
-                PreviewPath = _assetManager.GetAssetFullPath(asset.Id)
-            });
+                tilePaletteList.Items.Add(new TilePaletteItem
+                {
+                    AssetId = asset.Id,
+                    Name = asset.Name,
+                    PreviewPath = _viewModel.AssetManager.GetAssetFullPath(asset.Id)
+                });
+            }
         }
 
         // Wire up selection
@@ -420,15 +418,15 @@ public partial class MapWorkspace : UserControl
                         Canvas.SetTop(rect, y * tileSize);
                         mapCanvas.Children.Add(rect);
                     }
-                    else if (tile.AssetId != null && _assetManager != null)
+                    else if (tile.AssetId != null && _viewModel?.AssetManager != null)
                     {
                         // Image tile
-                        var asset = _assetManager.GetAsset(tile.AssetId.Value);
+                        var asset = _viewModel.AssetManager.GetAsset(tile.AssetId.Value);
                         if (asset != null)
                         {
                             var image = new Image
                             {
-                                Source = new Avalonia.Media.Imaging.Bitmap(_assetManager.GetAssetFullPath(asset.Id)),
+                                Source = new Avalonia.Media.Imaging.Bitmap(_viewModel.AssetManager.GetAssetFullPath(asset.Id)),
                                 Width = tileSize,
                                 Height = tileSize
                             };
