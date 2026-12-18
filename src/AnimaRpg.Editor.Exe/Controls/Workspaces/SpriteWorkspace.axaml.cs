@@ -15,7 +15,9 @@ public partial class SpriteWorkspace : UserControl
     private AssetImportService? _importService;
     private List<AssetEntry> _allSprites = new();
     private List<AssetEntry> _sprites = new();
-    private Guid? _currentFolderId = null; // null = "All"
+    private Guid? _currentFolderId = null; // null = "All" or type filter
+    private SpriteFormat? _currentTypeFilter = null; // null = no type filter
+    private Guid? _contextMenuFolderId;
 
     public SpriteWorkspace()
     {
@@ -54,14 +56,24 @@ public partial class SpriteWorkspace : UserControl
         folderTabs.Items.Clear();
 
         // Add "All" folder first (special - not in registry)
-        var allItem = new ListBoxItem { Content = "All", Tag = (Guid?)null };
+        var allItem = new ListBoxItem { Content = "All", Tag = "filter:all" };
         folderTabs.Items.Add(allItem);
 
-        // Get folders from manifest (excludes "All" since it's virtual)
-        var folders = _viewModel.AssetManager.GetFolders()
-            .Where(f => f.Name != "All");
+        // Add type filter folders
+        var spritesItem = new ListBoxItem { Content = "Sprites", Tag = "filter:single" };
+        folderTabs.Items.Add(spritesItem);
+        
+        var sheetsItem = new ListBoxItem { Content = "Spritesheets", Tag = "filter:sheet" };
+        folderTabs.Items.Add(sheetsItem);
+        
+        var atlasItem = new ListBoxItem { Content = "Atlas", Tag = "filter:atlas" };
+        folderTabs.Items.Add(atlasItem);
 
-        foreach (var folder in folders)
+        // Get custom folders from manifest (exclude default type filters)
+        var customFolders = _viewModel.AssetManager.GetFolders()
+            .Where(f => f.Name != "All" && f.Name != "Sprites" && f.Name != "Spritesheets" && f.Name != "Atlas");
+
+        foreach (var folder in customFolders)
         {
             var item = new ListBoxItem { Content = folder.Name, Tag = folder.Id };
             folderTabs.Items.Add(item);
@@ -78,18 +90,43 @@ public partial class SpriteWorkspace : UserControl
 
         if (folderTabs?.SelectedItem is ListBoxItem item)
         {
-            _currentFolderId = item.Tag as Guid?;
-            _contextMenuFolderId = item.Tag as Guid?; // Track for context menu
+            var tag = item.Tag;
             
-            if (folderTitle != null)
+            if (tag is string filterTag && filterTag.StartsWith("filter:"))
             {
-                if (_currentFolderId == null)
+                // Type filter
+                _currentFolderId = null;
+                _currentTypeFilter = filterTag switch
                 {
-                    folderTitle.Text = "All Sprites";
+                    "filter:all" => null,
+                    "filter:single" => SpriteFormat.SingleImage,
+                    "filter:sheet" => SpriteFormat.SpriteSheet,
+                    "filter:atlas" => SpriteFormat.SpriteAtlas,
+                    _ => null
+                };
+                
+                if (folderTitle != null)
+                {
+                    folderTitle.Text = filterTag switch
+                    {
+                        "filter:all" => "All Sprites",
+                        "filter:single" => "Single Images",
+                        "filter:sheet" => "Sprite Sheets",
+                        "filter:atlas" => "Atlases",
+                        _ => "Sprites"
+                    };
                 }
-                else
+            }
+            else if (tag is Guid folderId)
+            {
+                // Custom folder
+                _currentFolderId = folderId;
+                _currentTypeFilter = null;
+                _contextMenuFolderId = folderId;
+                
+                if (folderTitle != null)
                 {
-                    var folder = _viewModel?.AssetManager?.GetFolder(_currentFolderId.Value);
+                    var folder = _viewModel?.AssetManager?.GetFolder(folderId);
                     folderTitle.Text = folder?.Name ?? "Unknown Folder";
                 }
             }
@@ -116,10 +153,22 @@ public partial class SpriteWorkspace : UserControl
 
         spriteList.Items.Clear();
 
-        // Filter sprites by folder
-        _sprites = _currentFolderId == null
-            ? _allSprites
-            : _allSprites.Where(s => s.FolderId == _currentFolderId).ToList();
+        // Start with all sprites
+        var filtered = _allSprites.AsEnumerable();
+
+        // Apply type filter if set
+        if (_currentTypeFilter.HasValue)
+        {
+            filtered = filtered.Where(s => s.Format == _currentTypeFilter.Value);
+        }
+
+        // Apply folder filter if set (and not a type filter)
+        if (_currentFolderId.HasValue && !_currentTypeFilter.HasValue)
+        {
+            filtered = filtered.Where(s => s.FolderId == _currentFolderId.Value);
+        }
+
+        _sprites = filtered.ToList();
 
         foreach (var sprite in _sprites)
         {
@@ -151,8 +200,6 @@ public partial class SpriteWorkspace : UserControl
             _viewModel.StatusMessage = $"Error creating folder: {ex.Message}";
         }
     }
-
-    private Guid? _contextMenuFolderId;
 
     private async void OnRenameFolderClick(object? sender, RoutedEventArgs e)
     {
@@ -233,6 +280,38 @@ public partial class SpriteWorkspace : UserControl
         {
             layoutComboBox.SelectionChanged += OnSheetLayoutChanged;
         }
+
+        // Wire up frame dimension text boxes to update grid on change
+        var frameWidthTextBox = this.FindControl<TextBox>("FrameWidthTextBox");
+        if (frameWidthTextBox != null)
+        {
+            frameWidthTextBox.TextChanged += OnFrameDimensionChanged;
+        }
+
+        var frameHeightTextBox = this.FindControl<TextBox>("FrameHeightTextBox");
+        if (frameHeightTextBox != null)
+        {
+            frameHeightTextBox.TextChanged += OnFrameDimensionChanged;
+        }
+
+        // Wire up view mode radio buttons
+        var viewModeFull = this.FindControl<RadioButton>("ViewModeFull");
+        var viewModeFrame = this.FindControl<RadioButton>("ViewModeFrame");
+        var viewModeAnimation = this.FindControl<RadioButton>("ViewModeAnimation");
+
+        if (viewModeFull != null)
+        {
+            viewModeFull.IsChecked = true;
+            viewModeFull.IsCheckedChanged += (s, e) => { if (viewModeFull.IsChecked == true) OnViewModeChanged(); };
+        }
+        if (viewModeFrame != null)
+        {
+            viewModeFrame.IsCheckedChanged += (s, e) => { if (viewModeFrame.IsChecked == true) OnViewModeChanged(); };
+        }
+        if (viewModeAnimation != null)
+        {
+            viewModeAnimation.IsCheckedChanged += (s, e) => { if (viewModeAnimation.IsChecked == true) OnViewModeChanged(); };
+        }
     }
 
     private void OnCanvasDragOver(object? sender, DragEventArgs e)
@@ -304,9 +383,12 @@ public partial class SpriteWorkspace : UserControl
 
         // Load and display the selected sprite
         LoadSpritePreview(sprite);
-        
+
         // Load sprite properties
         LoadSpriteProperties(sprite);
+
+        // Load animations
+        LoadAnimations(sprite);
     }
 
     private void LoadSpriteProperties(AssetEntry sprite)
@@ -451,12 +533,34 @@ public partial class SpriteWorkspace : UserControl
         gridFields.IsVisible = selectedLayout == "Grid";
     }
 
+    private void OnFrameDimensionChanged(object? sender, TextChangedEventArgs e)
+    {
+        // Update the grid overlay when frame dimensions change
+        var spriteList = this.FindControl<ListBox>("SpriteList");
+        if (spriteList?.SelectedItem is not AssetEntry sprite) return;
+
+        // Only update if this is a sprite sheet
+        if (sprite.Format != SpriteFormat.SpriteSheet) return;
+
+        // Reload the preview to redraw the grid with new dimensions
+        LoadSpritePreview(sprite);
+    }
+
     private void LoadSpritePreview(AssetEntry sprite)
     {
         if (_viewModel?.AssetManager == null) return;
 
         var canvas = this.FindControl<Canvas>("SpriteCanvas");
         if (canvas == null) return;
+
+        // Determine view mode
+        var viewModeFull = this.FindControl<RadioButton>("ViewModeFull");
+        var viewModeFrame = this.FindControl<RadioButton>("ViewModeFrame");
+        var viewModeAnimation = this.FindControl<RadioButton>("ViewModeAnimation");
+
+        string viewMode = "Full";
+        if (viewModeFrame?.IsChecked == true) viewMode = "Frame";
+        if (viewModeAnimation?.IsChecked == true) viewMode = "Animation";
 
         // Clear previous content
         canvas.Children.Clear();
@@ -492,6 +596,28 @@ public partial class SpriteWorkspace : UserControl
             Canvas.SetTop(image, (canvasSize - scaledHeight) / 2);
             canvas.Children.Add(image);
 
+            // Draw grid overlay and highlights for sprite sheets
+            if (sprite.Format == SpriteFormat.SpriteSheet && sprite.FrameWidth.HasValue && sprite.FrameHeight.HasValue)
+            {
+                double offsetX = (canvasSize - scaledWidth) / 2;
+                double offsetY = (canvasSize - scaledHeight) / 2;
+
+                // Draw grid
+                DrawGridOverlay(canvas, scaledWidth, scaledHeight, offsetX, offsetY,
+                    sprite.FrameWidth.Value, sprite.FrameHeight.Value, scale);
+
+                // Highlight selected animation frames
+                if (viewMode == "Animation" && _currentAnimation != null)
+                {
+                    DrawAnimationHighlight(canvas, offsetX, offsetY, sprite, _currentAnimation, scale);
+                }
+                // Highlight single frame mode
+                else if (viewMode == "Frame" && sprite.FrameWidth.HasValue && sprite.FrameHeight.HasValue)
+                {
+                    DrawFrameHighlight(canvas, offsetX, offsetY, sprite, 0, scale);
+                }
+            }
+
             // Keep canvas size fixed at 512x512
             canvas.Width = canvasSize;
             canvas.Height = canvasSize;
@@ -501,6 +627,112 @@ public partial class SpriteWorkspace : UserControl
         catch (Exception ex)
         {
             _viewModel?.StatusMessage = $"Failed to load sprite: {ex.Message}";
+        }
+    }
+
+    private void DrawAnimationHighlight(Canvas canvas, double offsetX, double offsetY, 
+        AssetEntry sprite, SpriteAnimation animation, double scale)
+    {
+        if (!sprite.FrameWidth.HasValue || !sprite.FrameHeight.HasValue) return;
+
+        double scaledFrameWidth = sprite.FrameWidth.Value * scale;
+        double scaledFrameHeight = sprite.FrameHeight.Value * scale;
+
+        // Calculate columns based on layout
+        int columns = sprite.Layout == SpriteSheetLayout.Grid ? (sprite.Columns ?? 4) : 
+                      sprite.Layout == SpriteSheetLayout.Horizontal ? (int)(sprite.Width / sprite.FrameWidth) : 1;
+
+        // Draw highlight for each frame in the animation
+        for (int i = 0; i < animation.FrameCount; i++)
+        {
+            int frameIndex = animation.StartIndex + i;
+            int col = frameIndex % columns;
+            int row = frameIndex / columns;
+
+            double x = offsetX + (col * scaledFrameWidth);
+            double y = offsetY + (row * scaledFrameHeight);
+
+            var highlight = new Avalonia.Controls.Shapes.Rectangle
+            {
+                Width = scaledFrameWidth,
+                Height = scaledFrameHeight,
+                Fill = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Colors.Cyan),
+                Opacity = 0.3,
+                Stroke = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Colors.Cyan),
+                StrokeThickness = 2
+            };
+            Canvas.SetLeft(highlight, x);
+            Canvas.SetTop(highlight, y);
+            canvas.Children.Add(highlight);
+        }
+    }
+
+    private void DrawFrameHighlight(Canvas canvas, double offsetX, double offsetY, 
+        AssetEntry sprite, int frameIndex, double scale)
+    {
+        if (!sprite.FrameWidth.HasValue || !sprite.FrameHeight.HasValue) return;
+
+        double scaledFrameWidth = sprite.FrameWidth.Value * scale;
+        double scaledFrameHeight = sprite.FrameHeight.Value * scale;
+
+        int columns = sprite.Layout == SpriteSheetLayout.Grid ? (sprite.Columns ?? 4) : 
+                      sprite.Layout == SpriteSheetLayout.Horizontal ? (int)(sprite.Width / sprite.FrameWidth) : 1;
+
+        int col = frameIndex % columns;
+        int row = frameIndex / columns;
+
+        double x = offsetX + (col * scaledFrameWidth);
+        double y = offsetY + (row * scaledFrameHeight);
+
+        var highlight = new Avalonia.Controls.Shapes.Rectangle
+        {
+            Width = scaledFrameWidth,
+            Height = scaledFrameHeight,
+            Fill = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Colors.Yellow),
+            Opacity = 0.3,
+            Stroke = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Colors.Yellow),
+            StrokeThickness = 2
+        };
+        Canvas.SetLeft(highlight, x);
+        Canvas.SetTop(highlight, y);
+        canvas.Children.Add(highlight);
+    }
+
+    private void DrawGridOverlay(Canvas canvas, double scaledWidth, double scaledHeight, 
+        double offsetX, double offsetY, int frameWidth, int frameHeight, double scale)
+    {
+        // Scale frame dimensions
+        double scaledFrameWidth = frameWidth * scale;
+        double scaledFrameHeight = frameHeight * scale;
+
+        // Draw vertical lines using thin rectangles
+        for (double x = 0; x <= scaledWidth; x += scaledFrameWidth)
+        {
+            var line = new Avalonia.Controls.Shapes.Rectangle
+            {
+                Width = 1,
+                Height = scaledHeight,
+                Fill = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Colors.White),
+                Opacity = 0.5
+            };
+            Canvas.SetLeft(line, offsetX + x);
+            Canvas.SetTop(line, offsetY);
+            canvas.Children.Add(line);
+        }
+
+        // Draw horizontal lines using thin rectangles
+        for (double y = 0; y <= scaledHeight; y += scaledFrameHeight)
+        {
+            var line = new Avalonia.Controls.Shapes.Rectangle
+            {
+                Width = scaledWidth,
+                Height = 1,
+                Fill = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Colors.White),
+                Opacity = 0.5
+            };
+            Canvas.SetLeft(line, offsetX);
+            Canvas.SetTop(line, offsetY + y);
+            canvas.Children.Add(line);
         }
     }
 
@@ -752,5 +984,160 @@ public partial class SpriteWorkspace : UserControl
     private void OnDeleteClick(object? sender, RoutedEventArgs e)
     {
         // TODO: Delete sprite with confirmation
+    }
+
+    private SpriteAnimation? _currentAnimation;
+
+    private void LoadAnimations(AssetEntry sprite)
+    {
+        var animationList = this.FindControl<ListBox>("AnimationList");
+        if (animationList == null) return;
+
+        animationList.Items.Clear();
+
+        foreach (var animation in sprite.Animations)
+        {
+            animationList.Items.Add(animation);
+        }
+    }
+
+    private void OnAddAnimationClick(object? sender, RoutedEventArgs e)
+    {
+        var spriteList = this.FindControl<ListBox>("SpriteList");
+        if (spriteList?.SelectedItem is not AssetEntry sprite) return;
+
+        // Create a new animation with default values
+        var animation = new SpriteAnimation
+        {
+            Name = $"Animation {sprite.Animations.Count + 1}",
+            StartIndex = 0,
+            FrameCount = 1,
+            Duration = 1.0,
+            LoopType = AnimationLoopType.Loop
+        };
+
+        sprite.Animations.Add(animation);
+        LoadAnimations(sprite);
+
+        // Select the newly added animation
+        var animationList = this.FindControl<ListBox>("AnimationList");
+        if (animationList != null)
+        {
+            animationList.SelectedItem = animation;
+        }
+    }
+
+    private void OnAnimationSelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        var animationList = this.FindControl<ListBox>("AnimationList");
+        if (animationList?.SelectedItem is not SpriteAnimation animation)
+        {
+            _currentAnimation = null;
+            return;
+        }
+
+        _currentAnimation = animation;
+        LoadAnimationProperties(animation);
+    }
+
+    private void LoadAnimationProperties(SpriteAnimation animation)
+    {
+        var nameTextBox = this.FindControl<TextBox>("AnimationNameTextBox");
+        var startFrameTextBox = this.FindControl<TextBox>("AnimationStartFrameTextBox");
+        var frameCountTextBox = this.FindControl<TextBox>("AnimationFrameCountTextBox");
+        var durationTextBox = this.FindControl<TextBox>("AnimationDurationTextBox");
+        var loopTypeComboBox = this.FindControl<ComboBox>("AnimationLoopTypeComboBox");
+
+        if (nameTextBox != null) nameTextBox.Text = animation.Name;
+        if (startFrameTextBox != null) startFrameTextBox.Text = animation.StartIndex.ToString();
+        if (frameCountTextBox != null) frameCountTextBox.Text = animation.FrameCount.ToString();
+        if (durationTextBox != null) durationTextBox.Text = animation.Duration.ToString();
+        if (loopTypeComboBox != null)
+        {
+            loopTypeComboBox.SelectedIndex = animation.LoopType switch
+            {
+                AnimationLoopType.None => 0,
+                AnimationLoopType.Loop => 1,
+                AnimationLoopType.PingPong => 2,
+                _ => 1
+            };
+        }
+    }
+
+    private void OnSaveAnimationClick(object? sender, RoutedEventArgs e)
+    {
+        if (_currentAnimation == null)
+        {
+            _viewModel?.StatusMessage = "Please select an animation first";
+            return;
+        }
+
+        var nameTextBox = this.FindControl<TextBox>("AnimationNameTextBox");
+        var startFrameTextBox = this.FindControl<TextBox>("AnimationStartFrameTextBox");
+        var frameCountTextBox = this.FindControl<TextBox>("AnimationFrameCountTextBox");
+        var durationTextBox = this.FindControl<TextBox>("AnimationDurationTextBox");
+        var loopTypeComboBox = this.FindControl<ComboBox>("AnimationLoopTypeComboBox");
+
+        // Store the animation name before we might modify it
+        var animationName = _currentAnimation.Name;
+
+        if (nameTextBox != null) _currentAnimation.Name = nameTextBox.Text;
+        if (startFrameTextBox != null && int.TryParse(startFrameTextBox.Text, out var startFrame))
+            _currentAnimation.StartIndex = startFrame;
+        if (frameCountTextBox != null && int.TryParse(frameCountTextBox.Text, out var frameCount))
+            _currentAnimation.FrameCount = frameCount;
+        if (durationTextBox != null && double.TryParse(durationTextBox.Text, out var duration))
+            _currentAnimation.Duration = duration;
+        if (loopTypeComboBox != null)
+        {
+            _currentAnimation.LoopType = loopTypeComboBox.SelectedIndex switch
+            {
+                0 => AnimationLoopType.None,
+                1 => AnimationLoopType.Loop,
+                2 => AnimationLoopType.PingPong,
+                _ => AnimationLoopType.Loop
+            };
+        }
+
+        // Save the sprite to persist animation changes
+        var spriteList = this.FindControl<ListBox>("SpriteList");
+        if (spriteList?.SelectedItem is AssetEntry sprite && _viewModel?.AssetManager != null)
+        {
+            _viewModel.AssetManager.UpdateAsset(sprite);
+            LoadAnimations(sprite); // Refresh the list
+            _viewModel.StatusMessage = $"Saved animation '{animationName}'";
+        }
+    }
+
+    private void OnRemoveAnimationClick(object? sender, RoutedEventArgs e)
+    {
+        if (_currentAnimation == null)
+        {
+            _viewModel?.StatusMessage = "Please select an animation to remove";
+            return;
+        }
+
+        var spriteList = this.FindControl<ListBox>("SpriteList");
+        if (spriteList?.SelectedItem is not AssetEntry sprite) return;
+
+        sprite.Animations.Remove(_currentAnimation);
+        _currentAnimation = null;
+
+        // Save the sprite
+        if (_viewModel?.AssetManager != null)
+        {
+            _viewModel.AssetManager.UpdateAsset(sprite);
+            LoadAnimations(sprite);
+            _viewModel.StatusMessage = "Animation removed";
+        }
+    }
+
+    private void OnViewModeChanged()
+    {
+        var spriteList = this.FindControl<ListBox>("SpriteList");
+        if (spriteList?.SelectedItem is not AssetEntry sprite) return;
+
+        // Reload preview with the new view mode
+        LoadSpritePreview(sprite);
     }
 }

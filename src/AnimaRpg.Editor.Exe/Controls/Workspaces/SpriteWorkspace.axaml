@@ -52,7 +52,14 @@
         <!-- Center: Sprite Preview Canvas -->
         <Border Grid.Column="1" Background="#1E1E1E" Padding="10">
             <DockPanel>
-                <TextBlock DockPanel.Dock="Top" Text="Sprite Preview" FontWeight="Bold" Foreground="White" Margin="0,0,0,10" />
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                    <TextBlock DockPanel.Dock="Left" Text="Sprite Preview" FontWeight="Bold" Foreground="White" VerticalAlignment="Center" />
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="5" HorizontalAlignment="Right">
+                        <RadioButton x:Name="ViewModeFull" Content="Full" />
+                        <RadioButton x:Name="ViewModeFrame" Content="Frame" />
+                        <RadioButton x:Name="ViewModeAnimation" Content="Animation" />
+                    </StackPanel>
+                </DockPanel>
                 <Border Background="#2D2D30" CornerRadius="4">
                     <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
                         <Canvas x:Name="SpriteCanvas" Background="#3E3E42" Width="512" Height="512" DragDrop.AllowDrop="True" />
@@ -63,116 +70,162 @@
 
         <!-- Right Panel: Sprite Properties & Tools -->
         <Border Grid.Column="2" Background="#2D2D30" Padding="10">
-            <TabControl Background="Transparent" BorderThickness="0">
-                <!-- Properties Tab -->
-                <TabItem Header="Properties">
-                    <ScrollViewer>
-                        <StackPanel Spacing="10">
-                            <TextBlock Text="Sprite Info" FontWeight="Bold" Foreground="#CCCCCC" FontSize="12" />
-                            
-                            <TextBlock Text="Name" Foreground="#CCCCCC" FontSize="12" />
-                            <TextBox x:Name="SpriteNameTextBox" IsEnabled="False" />
+            <DockPanel>
+                <!-- Bottom: Action Buttons -->
+                <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="10" Margin="0,10,0,0">
+                    <Button x:Name="EditButton" Content="Edit" Click="OnEditClick" IsEnabled="False" />
+                    <Button x:Name="SaveButton" Content="Save" Click="OnSaveClick" IsEnabled="False" />
+                    <Button x:Name="DeleteButton" Content="Delete" Click="OnDeleteClick" IsEnabled="False" />
+                </StackPanel>
 
-                            <TextBlock Text="Folder" Foreground="#CCCCCC" FontSize="12" Margin="0,10,0,0" />
-                            <ComboBox x:Name="SpriteFolderComboBox" IsEnabled="False" />
+                <!-- Top: Tab Control -->
+                <TabControl Background="Transparent" BorderThickness="0">
+                    <!-- Properties Tab -->
+                    <TabItem Header="Properties" FontSize="11">
+                        <ScrollViewer>
+                            <StackPanel Spacing="10">
+                                <TextBlock Text="Sprite Info" FontWeight="Bold" Foreground="#CCCCCC" FontSize="12" />
 
-                            <TextBlock Text="Type" Foreground="#CCCCCC" FontSize="12" Margin="0,10,0,0" />
-                            <ComboBox x:Name="SpriteTypeComboBox" IsEnabled="False" SelectedIndex="0">
-                                <ComboBoxItem Content="Single Image" />
-                                <ComboBoxItem Content="Sprite Sheet" />
-                                <ComboBoxItem Content="Sprite Atlas" />
-                            </ComboBox>
+                                <TextBlock Text="Name" Foreground="#CCCCCC" FontSize="12" />
+                                <TextBox x:Name="SpriteNameTextBox" IsEnabled="False" />
 
-                            <Separator Margin="0,10" />
+                                <TextBlock Text="Folder" Foreground="#CCCCCC" FontSize="12" Margin="0,10,0,0" />
+                                <ComboBox x:Name="SpriteFolderComboBox" IsEnabled="False" />
 
-                            <TextBlock Text="Dimensions" FontWeight="Bold" Foreground="#CCCCCC" FontSize="12" />
+                                <TextBlock Text="Type" Foreground="#CCCCCC" FontSize="12" Margin="0,10,0,0" />
+                                <ComboBox x:Name="SpriteTypeComboBox" IsEnabled="False" SelectedIndex="0">
+                                    <ComboBoxItem Content="Single Image" />
+                                    <ComboBoxItem Content="Sprite Sheet" />
+                                    <ComboBoxItem Content="Sprite Atlas" />
+                                </ComboBox>
 
-                            <Grid ColumnDefinitions="*,*">
-                                <StackPanel Grid.Column="0" Spacing="5">
-                                    <TextBlock Text="Width" Foreground="#CCCCCC" FontSize="12" />
-                                    <TextBox x:Name="SpriteWidthTextBox" IsEnabled="False" Text="32" />
-                                </StackPanel>
-                                <StackPanel Grid.Column="1" Spacing="5" Margin="10,0,0,0">
-                                    <TextBlock Text="Height" Foreground="#CCCCCC" FontSize="12" />
-                                    <TextBox x:Name="SpriteHeightTextBox" IsEnabled="False" Text="32" />
-                                </StackPanel>
-                            </Grid>
+                                <Separator Margin="0,10" />
 
-                            <!-- Sprite Sheet specific fields -->
-                            <StackPanel x:Name="SpriteSheetFields" Spacing="10" Margin="0,10,0,0" IsVisible="False">
-                                <Separator />
-                                <TextBlock Text="Sprite Sheet Settings" FontWeight="Bold" Foreground="#CCCCCC" FontSize="12" />
-                                
-                                <TextBlock Text="Frame Size" Foreground="#CCCCCC" FontSize="12" />
-                                <Grid ColumnDefinitions="*,*,*">
+                                <TextBlock Text="Dimensions" FontWeight="Bold" Foreground="#CCCCCC" FontSize="12" />
+
+                                <Grid ColumnDefinitions="*,*">
                                     <StackPanel Grid.Column="0" Spacing="5">
-                                        <TextBlock Text="Frame Width" Foreground="#888888" FontSize="11" />
-                                        <TextBox x:Name="FrameWidthTextBox" IsEnabled="False" Text="32" />
+                                        <TextBlock Text="Width" Foreground="#CCCCCC" FontSize="12" />
+                                        <TextBox x:Name="SpriteWidthTextBox" IsEnabled="False" Text="32" />
                                     </StackPanel>
-                                    <StackPanel Grid.Column="1" Spacing="5" Margin="5,0,0,0">
-                                        <TextBlock Text="Frame Height" Foreground="#888888" FontSize="11" />
-                                        <TextBox x:Name="FrameHeightTextBox" IsEnabled="False" Text="32" />
-                                    </StackPanel>
-                                    <StackPanel Grid.Column="2" Spacing="5" Margin="5,0,0,0">
-                                        <TextBlock Text="Frame Count" Foreground="#888888" FontSize="11" />
-                                        <TextBox x:Name="FrameCountTextBox" IsEnabled="False" Text="1" />
+                                    <StackPanel Grid.Column="1" Spacing="5" Margin="10,0,0,0">
+                                        <TextBlock Text="Height" Foreground="#CCCCCC" FontSize="12" />
+                                        <TextBox x:Name="SpriteHeightTextBox" IsEnabled="False" Text="32" />
                                     </StackPanel>
                                 </Grid>
 
-                                <TextBlock Text="Layout" Foreground="#CCCCCC" FontSize="12" Margin="0,5,0,0" />
-                                <ComboBox x:Name="SheetLayoutComboBox" IsEnabled="False" SelectedIndex="0">
-                                    <ComboBoxItem Content="Horizontal" />
-                                    <ComboBoxItem Content="Vertical" />
-                                    <ComboBoxItem Content="Grid" />
-                                </ComboBox>
+                                <!-- Sprite Sheet specific fields -->
+                                <StackPanel x:Name="SpriteSheetFields" Spacing="10" Margin="0,10,0,0" IsVisible="False">
+                                    <Separator />
+                                    <TextBlock Text="Sprite Sheet Settings" FontWeight="Bold" Foreground="#CCCCCC" FontSize="12" />
 
-                                <!-- Grid layout fields (visible when Grid is selected) -->
-                                <StackPanel x:Name="GridLayoutFields" Spacing="5" IsVisible="False">
-                                    <Grid ColumnDefinitions="*,*">
+                                    <TextBlock Text="Frame Size" Foreground="#CCCCCC" FontSize="12" />
+                                    <Grid ColumnDefinitions="*,*,*">
                                         <StackPanel Grid.Column="0" Spacing="5">
-                                            <TextBlock Text="Columns" Foreground="#888888" FontSize="11" />
-                                            <TextBox x:Name="ColumnsTextBox" IsEnabled="False" Text="4" />
+                                            <TextBlock Text="Frame Width" Foreground="#888888" FontSize="11" />
+                                            <TextBox x:Name="FrameWidthTextBox" IsEnabled="False" Text="32" />
                                         </StackPanel>
-                                        <StackPanel Grid.Column="1" Spacing="5" Margin="10,0,0,0">
-                                            <TextBlock Text="Rows" Foreground="#888888" FontSize="11" />
-                                            <TextBox x:Name="RowsTextBox" IsEnabled="False" Text="4" />
+                                        <StackPanel Grid.Column="1" Spacing="5" Margin="5,0,0,0">
+                                            <TextBlock Text="Frame Height" Foreground="#888888" FontSize="11" />
+                                            <TextBox x:Name="FrameHeightTextBox" IsEnabled="False" Text="32" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2" Spacing="5" Margin="5,0,0,0">
+                                            <TextBlock Text="Frame Count" Foreground="#888888" FontSize="11" />
+                                            <TextBox x:Name="FrameCountTextBox" IsEnabled="False" Text="1" />
                                         </StackPanel>
                                     </Grid>
+
+                                    <TextBlock Text="Layout" Foreground="#CCCCCC" FontSize="12" Margin="0,5,0,0" />
+                                    <ComboBox x:Name="SheetLayoutComboBox" IsEnabled="False" SelectedIndex="0">
+                                        <ComboBoxItem Content="Horizontal" />
+                                        <ComboBoxItem Content="Vertical" />
+                                        <ComboBoxItem Content="Grid" />
+                                    </ComboBox>
+
+                                    <!-- Grid layout fields (visible when Grid is selected) -->
+                                    <StackPanel x:Name="GridLayoutFields" Spacing="5" IsVisible="False">
+                                        <Grid ColumnDefinitions="*,*">
+                                            <StackPanel Grid.Column="0" Spacing="5">
+                                                <TextBlock Text="Columns" Foreground="#888888" FontSize="11" />
+                                                <TextBox x:Name="ColumnsTextBox" IsEnabled="False" Text="4" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" Spacing="5" Margin="10,0,0,0">
+                                                <TextBlock Text="Rows" Foreground="#888888" FontSize="11" />
+                                                <TextBox x:Name="RowsTextBox" IsEnabled="False" Text="4" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </StackPanel>
                                 </StackPanel>
                             </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
 
-                            <Separator Margin="0,10" />
+                    <!-- Animation Tab -->
+                    <TabItem Header="Animation" FontSize="11">
+                        <ScrollViewer>
+                            <StackPanel Spacing="10">
+                                <DockPanel Margin="0,0,0,10">
+                                    <TextBlock DockPanel.Dock="Left" Text="Animations" FontWeight="Bold" Foreground="#CCCCCC" FontSize="12" VerticalAlignment="Center" />
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="5" HorizontalAlignment="Right">
+                                        <Button Content="+" Click="OnAddAnimationClick" Padding="8,4" FontSize="14" ToolTip.Tip="Add animation" />
+                                        <Button Content="−" Click="OnRemoveAnimationClick" Padding="8,4" FontSize="14" ToolTip.Tip="Remove selected animation" />
+                                    </StackPanel>
+                                </DockPanel>
 
-                            <!-- Action Buttons -->
-                            <StackPanel Orientation="Horizontal" Spacing="10">
-                                <Button x:Name="EditButton" Content="Edit" Click="OnEditClick" IsEnabled="False" />
-                                <Button x:Name="SaveButton" Content="Save" Click="OnSaveClick" IsEnabled="False" />
-                                <Button x:Name="DeleteButton" Content="Delete" Click="OnDeleteClick" IsEnabled="False" />
+                                <ListBox x:Name="AnimationList" Background="#1E1E1E" Foreground="White" MinHeight="150"
+                                         SelectionChanged="OnAnimationSelectionChanged">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate DataType="models:SpriteAnimation">
+                                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                                                <TextBlock Text="{Binding FrameCount, StringFormat='({0} frames)'}" Foreground="Gray" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+
+                                <Separator Margin="0,10" />
+
+                                <TextBlock Text="Animation Properties" FontWeight="Bold" Foreground="#CCCCCC" FontSize="12" />
+
+                                <TextBlock Text="Name" Foreground="#CCCCCC" FontSize="12" />
+                                <TextBox x:Name="AnimationNameTextBox" />
+
+                                <Grid ColumnDefinitions="*,*">
+                                    <StackPanel Grid.Column="0" Spacing="5">
+                                        <TextBlock Text="Start Frame" Foreground="#CCCCCC" FontSize="12" />
+                                        <TextBox x:Name="AnimationStartFrameTextBox" Text="0" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Spacing="5" Margin="10,0,0,0">
+                                        <TextBlock Text="Frame Count" Foreground="#CCCCCC" FontSize="12" />
+                                        <TextBox x:Name="AnimationFrameCountTextBox" Text="1" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <TextBlock Text="Duration (seconds)" Foreground="#CCCCCC" FontSize="12" />
+                                <TextBox x:Name="AnimationDurationTextBox" Text="1.0" />
+
+                                <TextBlock Text="Loop Type" Foreground="#CCCCCC" FontSize="12" Margin="0,5,0,0" />
+                                <ComboBox x:Name="AnimationLoopTypeComboBox" SelectedIndex="0">
+                                    <ComboBoxItem Content="None" />
+                                    <ComboBoxItem Content="Loop" />
+                                    <ComboBoxItem Content="PingPong" />
+                                </ComboBox>
                             </StackPanel>
-                        </StackPanel>
-                    </ScrollViewer>
-                </TabItem>
+                        </ScrollViewer>
+                    </TabItem>
 
-                <!-- Animation Tab -->
-                <TabItem Header="Animation">
-                    <ScrollViewer>
-                        <StackPanel Spacing="10">
-                            <TextBlock Text="Animation Frames" FontWeight="Bold" Foreground="#CCCCCC" FontSize="12" />
-                            <TextBlock Text="Coming soon..." Foreground="Gray" />
-                        </StackPanel>
-                    </ScrollViewer>
-                </TabItem>
-
-                <!-- Atlas Tab -->
-                <TabItem Header="Atlas">
-                    <ScrollViewer>
-                        <StackPanel Spacing="10">
-                            <TextBlock Text="Sprite Atlas" FontWeight="Bold" Foreground="#CCCCCC" FontSize="12" />
-                            <TextBlock Text="Coming soon..." Foreground="Gray" />
-                        </StackPanel>
-                    </ScrollViewer>
-                </TabItem>
-            </TabControl>
+                    <!-- Atlas Tab -->
+                    <TabItem Header="Atlas" FontSize="11">
+                        <ScrollViewer>
+                            <StackPanel Spacing="10">
+                                <TextBlock Text="Sprite Atlas" FontWeight="Bold" Foreground="#CCCCCC" FontSize="12" />
+                                <TextBlock Text="Coming soon..." Foreground="Gray" />
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+                </TabControl>
+            </DockPanel>
         </Border>
     </Grid>
 </UserControl>

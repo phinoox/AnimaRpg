@@ -37,7 +37,7 @@ public class AssetEntry
     public int? Width { get; set; }
     public int? Height { get; set; }
     public Guid? FolderId { get; set; }
-    
+
     // Sprite-specific properties
     public SpriteFormat Format { get; set; } = SpriteFormat.SingleImage;
     public int? FrameWidth { get; set; }
@@ -46,6 +46,32 @@ public class AssetEntry
     public SpriteSheetLayout? Layout { get; set; }
     public int? Columns { get; set; }
     public int? Rows { get; set; }
+
+    // Animation definitions
+    public List<SpriteAnimation> Animations { get; set; } = new();
+}
+
+/// <summary>
+/// Animation definition for a sprite sheet.
+/// </summary>
+public class SpriteAnimation
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public string Name { get; set; } = string.Empty;
+    public int StartIndex { get; set; } = 0;
+    public int FrameCount { get; set; } = 1;
+    public double Duration { get; set; } = 1.0; // Length in seconds
+    public AnimationLoopType LoopType { get; set; } = AnimationLoopType.Loop;
+}
+
+/// <summary>
+/// Animation loop behavior.
+/// </summary>
+public enum AnimationLoopType
+{
+    None,
+    Loop,
+    PingPong
 }
 
 /// <summary>
